@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Notifications</h1>
+{% if rows %}<ul class="list-group">{% for n in rows %}
+<li class="list-group-item d-flex justify-content-between gap-3"><span>{{ n.message }}</span><span class="text-muted small text-nowrap">{{ n.created }}</span></li>{% endfor %}</ul>
+{% else %}<div class="empty">Nothing here yet. Booking, payment and order updates show up here.</div>{% endif %}
+{% endblock %}

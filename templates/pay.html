@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Pay booking amount{% endblock %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+  <div class="col-lg-5"><div class="panel">
+    <h1 class="h5">Order {{ o.id|oid }}</h1>
+    <p class="mb-1">{{ o.brand }} {{ o.model }}, {{ o.variant }}, {{ o.colour }}</p>
+    <p class="text-muted small">Showroom: {{ o.showroom }}</p>
+    <dl class="row mb-0">
+      <dt class="col-7">Vehicle price</dt><dd class="col-5">{{ o.amount|inr }}</dd>
+      <dt class="col-7">Booking amount due now</dt><dd class="col-5 price">{{ o.booking_amount|inr }}</dd>
+    </dl>
+  </div></div>
+  <div class="col-lg-5">
+    <form method="post" class="panel" id="payForm">
+      <label class="form-label" for="method">Payment method</label>
+      <select class="form-select mb-3" id="method" name="method">
+        {% for m in ('UPI','Card','Net banking') %}<option {{ 'selected' if method==m }}>{{ m }}</option>{% endfor %}</select>
+      <div data-m="UPI"><label class="form-label" for="upi">UPI ID</label><input class="form-control mb-3" id="upi" name="upi" placeholder="name@bank"></div>
+      <div data-m="Card">
+        <label class="form-label" for="card">Card number</label><input class="form-control mb-3" id="card" name="card" inputmode="numeric" placeholder="16 digits">
+        <label class="form-label" for="cvv">CVV</label><input class="form-control mb-3" id="cvv" name="cvv" inputmode="numeric" maxlength="3" type="password">
+      </div>
+      <div data-m="Net banking"><label class="form-label" for="bank">Bank</label>
+        <select class="form-select mb-3" id="bank" name="bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select></div>
+      <button class="btn btn-amber w-100">Pay {{ o.booking_amount|inr }}</button>
+      <p class="small text-muted mt-2 mb-0">Sandbox: a card ending 0000 is declined for insufficient funds, and one ending 9999 fails at the gateway. Any other valid details succeed.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const m=document.getElementById('method');
+function show(){document.querySelectorAll('[data-m]').forEach(d=>{const on=d.dataset.m===m.value;d.hidden=!on;d.querySelectorAll('input,select').forEach(i=>i.disabled=!on);});}
+m.addEventListener('change',show);show();
+</script>
+{% endblock %}

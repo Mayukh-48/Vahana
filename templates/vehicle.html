@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import car_svg, stock_badge %}
+{% block title %}{{ v.brand }} {{ v.model }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{{ url_for('index') }}">Vehicles</a></li><li class="breadcrumb-item active">{{ v.brand }} {{ v.model }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="vtile big">{{ car_svg(v.color) }}</div></div>
+  <div class="col-lg-6">
+    <h1 class="h3 mb-1">{{ v.brand }} {{ v.model }}</h1>
+    <p class="price fs-4 mb-1">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom, base variant</span></p>
+    <p>{{ stock_badge(v) }}</p>
+    <p class="text-muted">{{ v.description }}</p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% if v.stock > 0 %}
+      <a class="btn btn-amber" href="{{ url_for('book', vid=v.id) }}">Book this vehicle</a>
+      <a class="btn btn-ink" href="{{ url_for('testdrive', vid=v.id) }}">Book a test drive</a>
+      {% else %}<button class="btn btn-secondary" disabled>Out of stock</button>{% endif %}
+      <a class="btn btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a>
+    </div>
+    <table class="table specs">
+      {% for label, val in (('Body type', v.type), ('Fuel', v.fuel), ('Transmission', v.transmission), ('Mileage / range', v.mileage), ('Engine / battery', v.engine), ('Power', v.power), ('Seats', v.seats), ('Variants', v.variants), ('Colours', v.colours)) %}
+      <tr><th scope="row">{{ label }}</th><td>{{ val or '-' }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

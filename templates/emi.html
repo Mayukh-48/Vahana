@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}EMI calculator{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">EMI calculator</h1>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="get" class="panel">
+      <input type="hidden" name="calc" value="1">
+      <label class="form-label" for="vehicle">Vehicle</label>
+      <select class="form-select mb-3" id="vehicle" name="vehicle">
+        <option value="" data-price="">Enter my own price</option>
+        {% for v in vehicles %}<option value="{{ v.id }}" data-price="{{ v.price }}" {{ 'selected' if a.get('vehicle')|string == v.id|string }}>{{ v.brand }} {{ v.model }} ({{ v.price|inr }})</option>{% endfor %}
+      </select>
+      <label class="form-label" for="price">Vehicle price (₹)</label>
+      <input class="form-control mb-3" id="price" name="price" value="{{ a.get('price','') }}" inputmode="numeric">
+      <label class="form-label" for="down">Down payment (₹)</label>
+      <input class="form-control mb-3" id="down" name="down" value="{{ a.get('down','') }}" inputmode="numeric">
+      <div class="row g-3 mb-3">
+        <div class="col"><label class="form-label" for="rate">Interest rate (% a year)</label><input class="form-control" id="rate" name="rate" value="{{ a.get('rate','9') }}"></div>
+        <div class="col"><label class="form-label" for="tenure">Tenure (months)</label><input class="form-control" id="tenure" name="tenure" value="{{ a.get('tenure','60') }}"></div>
+      </div>
+      <button class="btn btn-amber">Calculate EMI</button>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="panel result">
+      <p class="mb-1 text-muted">Your monthly EMI</p>
+      <p class="display-5 price mb-3">{{ result.emi|inr }}</p>
+      <dl class="row mb-0">
+        <dt class="col-6">Loan amount</dt><dd class="col-6">{{ result.loan|inr }}</dd>
+        <dt class="col-6">Tenure</dt><dd class="col-6">{{ result.months }} months</dd>
+        <dt class="col-6">Total interest payable</dt><dd class="col-6">{{ result.interest|inr }}</dd>
+        <dt class="col-6">Total amount payable</dt><dd class="col-6">{{ result.total|inr }}</dd>
+      </dl>
+    </div>
+    {% else %}<div class="empty">Pick a vehicle or enter a price, then add a down payment, interest rate and tenure.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const sel=document.getElementById('vehicle'), price=document.getElementById('price');
+sel.addEventListener('change',()=>{const p=sel.selectedOptions[0].dataset.price; if(p) price.value=p;});
+</script>
+{% endblock %}

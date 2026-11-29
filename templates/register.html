@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+<h1 class="h3 mb-3">Create your account</h1>
+<form method="post" class="panel">
+  <label class="form-label" for="name">Full name</label>
+  <input class="form-control mb-3" id="name" name="name" value="{{ f.get('name','') }}" required>
+  <label class="form-label" for="email">Email</label>
+  <input class="form-control mb-3" type="email" id="email" name="email" value="{{ f.get('email','') }}" required>
+  <label class="form-label" for="mobile">Mobile number</label>
+  <input class="form-control mb-3" id="mobile" name="mobile" value="{{ f.get('mobile','') }}" inputmode="numeric" maxlength="10" required>
+  <label class="form-label" for="password">Password</label>
+  <input class="form-control" type="password" id="password" name="password" required>
+  <div class="form-text mb-3">At least 8 characters, with letters and numbers.</div>
+  <button class="btn btn-amber w-100">Create account</button>
+</form>
+</div></div>
+{% endblock %}

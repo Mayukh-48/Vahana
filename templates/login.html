@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+<h1 class="h3 mb-3">Log in</h1>
+<form method="post" class="panel">
+  <label class="form-label" for="email">Email or mobile number</label>
+  <input class="form-control mb-3" id="email" name="email" required autofocus>
+  <label class="form-label" for="password">Password</label>
+  <input class="form-control mb-3" type="password" id="password" name="password" required>
+  <button class="btn btn-amber w-100">Log in</button>
+  <p class="small mt-3 mb-0">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</form>
+<p class="small text-muted mt-3">Demo accounts: demo@ovss.com / Demo@1234 (customer), admin@ovss.com / Admin@123 (dealer).</p>
+</div></div>
+{% endblock %}

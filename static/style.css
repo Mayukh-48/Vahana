@@ -1,0 +1,31 @@
+:root{--bg:#F3F5F4;--ink:#1B2A2F;--teal:#0E7C6B;--amber:#F2A900;--line:#D9DFDD;--card:#fff}
+body{background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif}
+h1,h2,h3,h4,h5,h6,.navbar-brand,.price{font-family:'Sora',system-ui,sans-serif}
+.topbar{background:var(--ink)}
+.topbar .navbar-brand{color:#fff;font-weight:700;letter-spacing:.04em}
+.topbar .nav-link{color:#C9D4D2}.topbar .nav-link:hover,.topbar .nav-link:focus{color:#fff}
+.topbar .nav-link.disabled{color:#8FA3A0}
+.navbar-toggler{border-color:#5b6b6f;background:#d9dfdd}
+.btn-amber{background:var(--amber);border-color:var(--amber);color:#1B2A2F;font-weight:700}
+.btn-amber:hover,.btn-amber:focus{background:#d99700;border-color:#d99700;color:#1B2A2F}
+.btn-amber.disabled,.btn-amber:disabled{background:#e4d8b8;border-color:#e4d8b8}
+.btn-ink{background:var(--ink);border-color:var(--ink);color:#fff}.btn-ink:hover{background:#2c4148;color:#fff}
+a{color:var(--teal)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.vcard:hover{border-color:var(--teal)}
+.vtile{background:linear-gradient(180deg,#E9EEEC,#DCE4E1);padding:1.25rem 1.5rem .75rem}
+.vtile.big{border-radius:10px;padding:2.5rem 2rem 1.5rem}
+.vtile.sm{background:none;padding:0 1rem .25rem;max-width:180px;margin:auto}
+.car-svg{width:100%;height:auto;display:block}
+.price{font-weight:700;color:var(--ink)}
+.comparebar{display:flex;gap:1rem;align-items:center;padding:.6rem .9rem;background:#E4ECE9;border-radius:8px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:2rem;text-align:center;color:#5b6b6f}
+.specs th{width:40%;font-weight:500;color:#5b6b6f}
+.compare th{background:#F7F9F8;min-width:140px}.compare td{min-width:160px}
+.track{list-style:none;padding:0;margin:0 0 1rem;display:flex;gap:.5rem}
+.track li{flex:1;text-align:center;font-size:.8rem;padding:.5rem .25rem;border-bottom:4px solid var(--line);color:#7b8a8e}
+.track li.done{border-color:var(--teal);color:var(--ink);font-weight:700}
+.result{border-left:5px solid var(--amber)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media print{.topbar,footer,.alert{display:none}body{background:#fff}}

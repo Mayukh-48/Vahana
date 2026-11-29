@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ v.brand }} {{ v.model }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<h1 class="h3 mb-1">Book {{ v.brand }} {{ v.model }}</h1>
+<p class="text-muted">Choose your variant, colour and showroom. You pay a booking amount of 2% of the price online to reserve the vehicle.</p>
+<form method="post" class="panel">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="variant">Variant</label>
+      <select class="form-select" id="variant" name="variant" required>
+        {% for n, p in variants %}<option value="{{ n }}" {{ 'selected' if f.get('variant')==n }}>{{ n }} ({{ p|inr }})</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="colour">Colour</label>
+      <select class="form-select" id="colour" name="colour" required>
+        {% for c in colours %}<option {{ 'selected' if f.get('colour')==c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-12"><label class="form-label" for="showroom">Showroom</label>
+      <select class="form-select" id="showroom" name="showroom" required>
+        {% for s in showrooms %}<option {{ 'selected' if f.get('showroom')==s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" value="{{ f.get('name','') }}" required></div>
+    <div class="col-md-3"><label class="form-label" for="mobile">Mobile</label><input class="form-control" id="mobile" name="mobile" value="{{ f.get('mobile','') }}" maxlength="10" required></div>
+    <div class="col-md-3"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" value="{{ f.get('city','') }}" required></div>
+  </div>
+  <button class="btn btn-amber mt-4">Place booking order</button>
+  <a class="btn btn-link mt-4" href="{{ url_for('vehicle', vid=v.id) }}">Cancel</a>
+</form>
+</div></div>
+{% endblock %}

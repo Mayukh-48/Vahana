@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import status_badge %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">All orders</h1>
+{% if rows %}<div class="table-responsive"><table class="table align-middle">
+<thead><tr><th>Order</th><th>Customer</th><th>Vehicle</th><th>Showroom</th><th>Payment</th><th>Update status</th></tr></thead>
+<tbody>{% for o in rows %}<tr>
+ <td>{{ o.id|oid }}</td><td>{{ o.uname }}</td><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}</td><td>{{ o.showroom }}</td><td>{{ status_badge(o.payment_status) }}</td>
+ <td><form method="post" class="d-flex gap-2"><input type="hidden" name="order_id" value="{{ o.id }}">
+   <select class="form-select form-select-sm" name="status" aria-label="Status for {{ o.id|oid }}">{% for s in statuses %}<option {{ 'selected' if s==o.status }}>{{ s }}</option>{% endfor %}</select>
+   <button class="btn btn-sm btn-ink">Update</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">No orders have been placed yet.</div>{% endif %}
+{% endblock %}
