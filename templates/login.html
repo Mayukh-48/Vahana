@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
+{% from 'macros.html' import logo_mark %}
 {% block title %}Log in{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-md-5">
+<div class="d-inline-flex align-items-center gap-2 mb-2 text-body">{{ logo_mark(28) }}<span class="brand-wordmark fs-5">Vahana</span></div>
 <h1 class="h3 mb-3">Log in</h1>
 <form method="post" class="panel">
   <div class="mb-3">

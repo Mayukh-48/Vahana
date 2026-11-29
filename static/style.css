@@ -16,6 +16,7 @@
   --compare-line: #C8D7D2;
   --radius: 10px;
   --ease: 0.18s ease;
+  --font-brand: 'Syne', 'Sora', system-ui, sans-serif;
 }
 
 [data-bs-theme="dark"] {
@@ -48,10 +49,20 @@ h3,
 h4,
 h5,
 h6,
-.navbar-brand,
 .price {
   font-family: 'Sora', system-ui, sans-serif;
   letter-spacing: -0.015em;
+}
+
+.brand-wordmark {
+  font-family: var(--font-brand);
+  font-weight: 600;
+  letter-spacing: 0.045em;
+}
+
+.hero-brand {
+  color: var(--amber);
+  font-size: clamp(0.84rem, 1.5vw, 0.98rem);
 }
 
 h1,
@@ -77,8 +88,8 @@ a:hover {
 
 .topbar .navbar-brand {
   color: #FFFFFF;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
   padding-right: 0.5rem;
 }
 
@@ -389,6 +400,7 @@ a:hover {
   z-index: 1010;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
+
 .mobile-action-bar {
   position: fixed;
   left: 0;

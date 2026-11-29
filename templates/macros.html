@@ -1,3 +1,14 @@
+{% macro logo_mark(size=32) %}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+  <path d="M3.5 21.5 L3.5 17.5 Q3.5 15.5 6.5 15 L10 10.5 M21 11 L23 14.5 L27 15.5 Q29 16 29 18.5 L29 21.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M3.5 21.5 H6.5 M12.5 21.5 H19.5 M25.5 21.5 H29" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <path d="M10 10.5 L15.5 16.5 L21 11" stroke="var(--amber, #F2A900)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9.5" cy="21.5" r="2.8" stroke="currentColor" stroke-width="2"/>
+  <circle cx="22.5" cy="21.5" r="2.8" stroke="currentColor" stroke-width="2"/>
+  <line x1="2" y1="26.5" x2="30" y2="26.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
+
 {% macro car_svg(color) %}
 <svg viewBox="0 0 220 90" class="car-svg" role="img" aria-label="Vehicle illustration">
 <path d="M8 66 L8 56 Q8 50 16 48 L40 44 Q52 28 76 24 L132 24 Q158 26 174 44 L204 50 Q214 52 214 62 L214 66 Z" fill="{{ color }}"/>
