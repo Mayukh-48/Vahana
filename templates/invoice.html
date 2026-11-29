@@ -4,7 +4,7 @@
 <div class="panel invoice mx-auto" style="max-width:720px">
   <div class="d-flex justify-content-between align-items-start gap-3">
     <div><h1 class="h4 mb-0">Booking receipt</h1><span class="text-muted small">Online Vehicle Sales System</span></div>
-    <div class="text-end small text-muted">Receipt for <strong class="text-dark">{{ o.id|oid }}</strong><br>Paid on {{ p.created }}<br>Transaction {{ p.txn_id }}</div>
+    <div class="text-end small text-muted">Receipt for <strong class="text-body">{{ o.id|oid }}</strong><br>Paid on {{ p.created }}<br>Transaction {{ p.txn_id }}</div>
   </div>
   <hr class="my-3">
   <p class="mb-3"><strong>{{ o.cust_name }}</strong><br><span class="text-muted">{{ o.cust_mobile }}, {{ o.cust_city }}</span></p>

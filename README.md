@@ -43,6 +43,7 @@ Stock is reduced by one when a booking payment succeeds.
 - **Form feedback:** Auth, catalogue filter, EMI, test drive, booking, payment, and admin vehicle forms show short hints under fields, inline validation errors (`.is-invalid` / `.invalid-feedback`) next to invalid fields, and keep typed values on validation failure (excluding passwords and card CVV).
 - **Vehicle images:** The `vehicles` table has an `image` column (with an **Image URL** field in the admin vehicle form). Ten seeded models use local studio photos in `static/images/`, while vehicles without an image (`Toyota Innova Hycross`, `MG ZS EV`, or blank admin entries) fall back to the coloured SVG illustration.
 - **Vehicle cards:** Each catalogue card displays key specs at a glance (`fuel`, `transmission`, and `mileage` chips) alongside a pill stock badge (`In stock (N)`, `Only N left`, or `Out of stock`), a **View details** link, and the **Compare** checkbox.
+- **Theme toggle & accessibility:** Navbar includes a **Dark mode / Light mode** toggle that saves the preference in browser `localStorage` (`ovss-theme`) via Bootstrap's `data-bs-theme`, paired with dark-mode contrast tokens, responsive mobile rules (including a 2x2 order tracking grid on small screens), and visible `:focus-visible` outlines.
 
 ## Project layout
 ```
