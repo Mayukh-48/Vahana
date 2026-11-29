@@ -2,33 +2,35 @@
 {% from 'macros.html' import status_badge %}
 {% block title %}Order {{ o.id|oid }}{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Order {{ o.id|oid }}</h1>
+<h1 class="h3 mb-4">Order {{ o.id|oid }}</h1>
 <div class="row g-4">
-  <div class="col-lg-6"><div class="panel">
-    <h2 class="h6">Tracking</h2>
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2 class="h6 mb-3">Tracking</h2>
     <ol class="track">
       {% for s in statuses %}<li class="{{ 'done' if statuses.index(o.status) >= loop.index0 }}">{{ s }}</li>{% endfor %}
     </ol>
-    <p class="mb-0">Current status: {{ status_badge(o.status) }} Payment: {{ status_badge(o.payment_status) }}</p>
+    <p class="mb-0">Current status: {{ status_badge(o.status) }} <span class="ms-2">Payment: {{ status_badge(o.payment_status) }}</span></p>
   </div></div>
-  <div class="col-lg-6"><div class="panel">
-    <h2 class="h6">Details</h2>
-    <dl class="row mb-0">
-      <dt class="col-5">Vehicle</dt><dd class="col-7">{{ o.brand }} {{ o.model }}, {{ o.variant }}</dd>
-      <dt class="col-5">Colour</dt><dd class="col-7">{{ o.colour }}</dd>
-      <dt class="col-5">Showroom</dt><dd class="col-7">{{ o.showroom }}</dd>
-      <dt class="col-5">Customer</dt><dd class="col-7">{{ o.cust_name }}, {{ o.cust_mobile }}, {{ o.cust_city }}</dd>
-      <dt class="col-5">Vehicle price</dt><dd class="col-7">{{ o.amount|inr }}</dd>
-      <dt class="col-5">Booking amount</dt><dd class="col-7">{{ o.booking_amount|inr }}</dd>
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2 class="h6 mb-3">Details</h2>
+    <dl class="row gy-1 mb-0">
+      <dt class="col-5 text-muted fw-medium">Vehicle</dt><dd class="col-7">{{ o.brand }} {{ o.model }}, {{ o.variant }}</dd>
+      <dt class="col-5 text-muted fw-medium">Colour</dt><dd class="col-7">{{ o.colour }}</dd>
+      <dt class="col-5 text-muted fw-medium">Showroom</dt><dd class="col-7">{{ o.showroom }}</dd>
+      <dt class="col-5 text-muted fw-medium">Customer</dt><dd class="col-7">{{ o.cust_name }}, {{ o.cust_mobile }}, {{ o.cust_city }}</dd>
+      <dt class="col-5 text-muted fw-medium">Vehicle price</dt><dd class="col-7 price">{{ o.amount|inr }}</dd>
+      <dt class="col-5 text-muted fw-medium">Booking amount</dt><dd class="col-7 price">{{ o.booking_amount|inr }}</dd>
     </dl>
-    <div class="mt-3">
+    <div class="mt-3 pt-2 border-top">
       {% if o.payment_status == 'Paid' %}<a class="btn btn-ink" href="{{ url_for('invoice', oid=o.id) }}">View invoice</a>
       {% elif o.user_id == g.user.id %}<a class="btn btn-amber" href="{{ url_for('pay', oid=o.id) }}">Pay booking amount</a>{% endif %}
     </div>
   </div></div>
-  <div class="col-12"><h2 class="h6">Payment history</h2>
-    {% if pays %}<table class="table table-sm"><thead><tr><th>Transaction</th><th>Method</th><th>Amount</th><th>Result</th><th>Time</th></tr></thead>
-    <tbody>{% for p in pays %}<tr><td>{{ p.txn_id }}</td><td>{{ p.method }} ({{ p.detail }})</td><td>{{ p.amount|inr }}</td><td>{{ p.status }}{% if p.reason %}: {{ p.reason }}{% endif %}</td><td>{{ p.created }}</td></tr>{% endfor %}</tbody></table>
+  <div class="col-12">
+    <h2 class="h6 mb-3">Payment history</h2>
+    {% if pays %}
+    <div class="panel p-0 overflow-hidden"><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th class="ps-3">Transaction</th><th>Method</th><th>Amount</th><th>Result</th><th class="pe-3">Time</th></tr></thead>
+    <tbody>{% for p in pays %}<tr><td class="ps-3 fw-medium">{{ p.txn_id }}</td><td>{{ p.method }} ({{ p.detail }})</td><td class="price">{{ p.amount|inr }}</td><td>{{ p.status }}{% if p.reason %}: {{ p.reason }}{% endif %}</td><td class="pe-3 text-muted small">{{ p.created }}</td></tr>{% endfor %}</tbody></table></div></div>
     {% else %}<p class="text-muted">No payment attempts yet.</p>{% endif %}
   </div>
 </div>

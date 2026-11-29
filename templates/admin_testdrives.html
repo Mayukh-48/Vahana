@@ -2,13 +2,13 @@
 {% from 'macros.html' import status_badge %}
 {% block title %}Test drives{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Test drive requests</h1>
-{% if rows %}<div class="table-responsive"><table class="table align-middle">
-<thead><tr><th>ID</th><th>Customer</th><th>Vehicle</th><th>Date</th><th>Slot</th><th>Contact</th><th>Update status</th></tr></thead>
+<h1 class="h3 mb-4">Test drive requests</h1>
+{% if rows %}<div class="panel p-0 overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle">
+<thead><tr><th class="ps-3">ID</th><th>Customer</th><th>Vehicle</th><th>Date</th><th>Slot</th><th>Contact</th><th class="pe-3">Update status</th></tr></thead>
 <tbody>{% for t in rows %}<tr>
- <td>{{ t.id|tdid }}</td><td>{{ t.uname }}</td><td>{{ t.brand }} {{ t.model }}</td><td>{{ t.date }}</td><td>{{ t.slot }}</td><td>{{ t.contact }}</td>
- <td><form method="post" class="d-flex gap-2"><input type="hidden" name="tid" value="{{ t.id }}">
+ <td class="ps-3 fw-semibold">{{ t.id|tdid }}</td><td>{{ t.uname }}</td><td>{{ t.brand }} {{ t.model }}</td><td>{{ t.date }}</td><td>{{ t.slot }}</td><td>{{ t.contact }}</td>
+ <td class="pe-3"><form method="post" class="d-flex gap-2"><input type="hidden" name="tid" value="{{ t.id }}">
    <select class="form-select form-select-sm" name="status" aria-label="Status for {{ t.id|tdid }}">{% for s in statuses %}<option {{ 'selected' if s==t.status }}>{{ s }}</option>{% endfor %}</select>
-   <button class="btn btn-sm btn-ink">Update</button></form></td></tr>{% endfor %}</tbody></table></div>
+   <button class="btn btn-sm btn-ink">Update</button></form></td></tr>{% endfor %}</tbody></table></div></div>
 {% else %}<div class="empty">No test drives have been requested yet.</div>{% endif %}
 {% endblock %}

@@ -2,13 +2,13 @@
 {% from 'macros.html' import status_badge %}
 {% block title %}My test drives{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">My test drives</h1>
+<h1 class="h3 mb-4">My test drives</h1>
 {% if rows %}
-<div class="table-responsive"><table class="table align-middle">
-<thead><tr><th>Booking ID</th><th>Vehicle</th><th>Date</th><th>Slot</th><th>Status</th><th></th></tr></thead>
+<div class="panel p-0 overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle">
+<thead><tr><th class="ps-3">Booking ID</th><th>Vehicle</th><th>Date</th><th>Slot</th><th>Status</th><th class="pe-3"></th></tr></thead>
 <tbody>{% for t in rows %}<tr>
-  <td>{{ t.id|tdid }}</td><td>{{ t.brand }} {{ t.model }}</td><td>{{ t.date }}</td><td>{{ t.slot }}</td><td>{{ status_badge(t.status) }}</td>
-  <td>{% if t.status in ('Scheduled','Confirmed') %}<form method="post" action="{{ url_for('cancel_testdrive', tid=t.id) }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td>
-</tr>{% endfor %}</tbody></table></div>
+  <td class="ps-3 fw-semibold">{{ t.id|tdid }}</td><td>{{ t.brand }} {{ t.model }}</td><td>{{ t.date }}</td><td>{{ t.slot }}</td><td>{{ status_badge(t.status) }}</td>
+  <td class="text-end pe-3">{% if t.status in ('Scheduled','Confirmed') %}<form method="post" action="{{ url_for('cancel_testdrive', tid=t.id) }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div></div>
 {% else %}<div class="empty">No test drives yet. Open a vehicle and choose Book a test drive.</div>{% endif %}
 {% endblock %}

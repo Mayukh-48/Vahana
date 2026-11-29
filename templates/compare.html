@@ -2,21 +2,26 @@
 {% from 'macros.html' import car_svg, stock_badge %}
 {% block title %}Compare vehicles{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Compare vehicles</h1>
-<div class="table-responsive">
-<table class="table table-bordered align-middle compare">
-  <thead><tr><th></th>{% for v in vs %}<th class="text-center"><div class="vtile sm">{{ car_svg(v.color) }}</div>
-    <a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset">{{ v.brand }} {{ v.model }}</a></th>{% endfor %}</tr></thead>
-  <tbody>
-    {% set cheapest = vs|map(attribute='price')|min %}
-    <tr><th>Price (ex-showroom)</th>{% for v in vs %}<td>{{ v.price|inr }}{% if v.price == cheapest %} <span class="badge text-bg-success">Lowest</span>{% endif %}</td>{% endfor %}</tr>
-    {% for label, key in (('Body type','type'),('Fuel','fuel'),('Transmission','transmission'),('Mileage / range','mileage'),('Engine / battery','engine'),('Power','power'),('Seats','seats'),('Variants','variants'),('Colours','colours')) %}
-    <tr><th>{{ label }}</th>{% for v in vs %}<td>{{ v[key] or '-' }}</td>{% endfor %}</tr>{% endfor %}
-    <tr><th>Availability</th>{% for v in vs %}<td>{{ stock_badge(v) }}</td>{% endfor %}</tr>
-    <tr><th></th>{% for v in vs %}<td class="text-center">
-      <a class="btn btn-sm btn-amber {{ 'disabled' if v.stock<=0 }}" href="{{ url_for('book', vid=v.id) }}">Book</a>
-      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">EMI</a></td>{% endfor %}</tr>
-  </tbody>
-</table></div>
-<a href="{{ url_for('index') }}">Back to vehicles</a>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Compare vehicles</h1>
+  <a class="btn btn-sm btn-outline-dark" href="{{ url_for('index') }}">Back to vehicles</a>
+</div>
+<div class="panel p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle compare mb-0">
+      <thead><tr><th></th>{% for v in vs %}<th class="text-center p-3"><div class="vtile sm">{{ car_svg(v.color) }}</div>
+        <a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none fw-bold">{{ v.brand }} {{ v.model }}</a></th>{% endfor %}</tr></thead>
+      <tbody>
+        {% set cheapest = vs|map(attribute='price')|min %}
+        <tr><th class="ps-3">Price (ex-showroom)</th>{% for v in vs %}<td class="price">{{ v.price|inr }}{% if v.price == cheapest %} <span class="badge text-bg-success ms-1">Lowest</span>{% endif %}</td>{% endfor %}</tr>
+        {% for label, key in (('Body type','type'),('Fuel','fuel'),('Transmission','transmission'),('Mileage / range','mileage'),('Engine / battery','engine'),('Power','power'),('Seats','seats'),('Variants','variants'),('Colours','colours')) %}
+        <tr><th class="ps-3">{{ label }}</th>{% for v in vs %}<td>{{ v[key] or '-' }}</td>{% endfor %}</tr>{% endfor %}
+        <tr><th class="ps-3">Availability</th>{% for v in vs %}<td>{{ stock_badge(v) }}</td>{% endfor %}</tr>
+        <tr><th></th>{% for v in vs %}<td class="text-center py-3">
+          <a class="btn btn-sm btn-amber {{ 'disabled' if v.stock<=0 }}" href="{{ url_for('book', vid=v.id) }}">Book</a>
+          <a class="btn btn-sm btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">EMI</a></td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

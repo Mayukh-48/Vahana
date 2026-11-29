@@ -1,8 +1,11 @@
 {% extends 'base.html' %}
 {% block title %}EMI calculator{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">EMI calculator</h1>
-<div class="row g-4">
+<div class="mb-4">
+  <h1 class="h3 mb-1">EMI calculator</h1>
+  <p class="text-muted mb-0">Estimate your monthly payment, total interest, and total payable amount.</p>
+</div>
+<div class="row g-4 align-items-start">
   <div class="col-lg-5">
     <form method="get" class="panel">
       <input type="hidden" name="calc" value="1">
@@ -19,19 +22,19 @@
         <div class="col"><label class="form-label" for="rate">Interest rate (% a year)</label><input class="form-control" id="rate" name="rate" value="{{ a.get('rate','9') }}"></div>
         <div class="col"><label class="form-label" for="tenure">Tenure (months)</label><input class="form-control" id="tenure" name="tenure" value="{{ a.get('tenure','60') }}"></div>
       </div>
-      <button class="btn btn-amber">Calculate EMI</button>
+      <button class="btn btn-amber w-100">Calculate EMI</button>
     </form>
   </div>
   <div class="col-lg-7">
     {% if result %}
     <div class="panel result">
-      <p class="mb-1 text-muted">Your monthly EMI</p>
-      <p class="display-5 price mb-3">{{ result.emi|inr }}</p>
-      <dl class="row mb-0">
-        <dt class="col-6">Loan amount</dt><dd class="col-6">{{ result.loan|inr }}</dd>
-        <dt class="col-6">Tenure</dt><dd class="col-6">{{ result.months }} months</dd>
-        <dt class="col-6">Total interest payable</dt><dd class="col-6">{{ result.interest|inr }}</dd>
-        <dt class="col-6">Total amount payable</dt><dd class="col-6">{{ result.total|inr }}</dd>
+      <p class="mb-1 text-muted small text-uppercase fw-semibold">Estimated monthly EMI</p>
+      <p class="display-5 price mb-4">{{ result.emi|inr }}</p>
+      <dl class="row gy-2 mb-0 pt-3 border-top">
+        <dt class="col-6 text-muted fw-medium">Loan amount</dt><dd class="col-6 price mb-0">{{ result.loan|inr }}</dd>
+        <dt class="col-6 text-muted fw-medium">Tenure</dt><dd class="col-6 mb-0">{{ result.months }} months</dd>
+        <dt class="col-6 text-muted fw-medium">Total interest payable</dt><dd class="col-6 price mb-0">{{ result.interest|inr }}</dd>
+        <dt class="col-6 text-muted fw-medium">Total amount payable</dt><dd class="col-6 price mb-0">{{ result.total|inr }}</dd>
       </dl>
     </div>
     {% else %}<div class="empty">Pick a vehicle or enter a price, then add a down payment, interest rate and tenure.</div>{% endif %}

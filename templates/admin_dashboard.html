@@ -1,11 +1,17 @@
 {% extends 'base.html' %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Dealer dashboard</h1>
+<h1 class="h3 mb-4">Dealer dashboard</h1>
 <div class="row g-3 mb-4">
   {% for label, val in (('Active vehicles', s.vehicles), ('Units in stock', s.units), ('Orders', s.orders), ('Booking amounts received', s.revenue|inr), ('Test drives awaiting confirmation', s.drives)) %}
-  <div class="col-6 col-lg"><div class="panel h-100"><div class="text-muted small">{{ label }}</div><div class="h4 mb-0 price">{{ val }}</div></div></div>{% endfor %}
+  <div class="col-6 col-lg"><div class="panel h-100"><div class="text-muted small mb-1">{{ label }}</div><div class="h4 mb-0 price">{{ val }}</div></div></div>{% endfor %}
 </div>
-<h2 class="h6">Low stock (2 units or fewer)</h2>
-{% if s.low %}<ul>{% for v in s.low %}<li>{{ v.brand }} {{ v.model }}: {{ v.stock }} left</li>{% endfor %}</ul>{% else %}<p class="text-muted">All vehicles are well stocked.</p>{% endif %}
+<div class="panel">
+  <h2 class="h6 mb-3">Low stock (2 units or fewer)</h2>
+  {% if s.low %}
+  <ul class="list-unstyled mb-0">
+    {% for v in s.low %}<li class="d-flex justify-content-between py-2 {{ 'border-top' if not loop.first }}"><span>{{ v.brand }} {{ v.model }}</span><span class="badge text-bg-warning">{{ v.stock }} left</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="text-muted mb-0">All vehicles are well stocked.</p>{% endif %}
+</div>
 {% endblock %}

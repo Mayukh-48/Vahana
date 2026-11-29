@@ -18,15 +18,15 @@
 {% endmacro %}
 
 {% macro vehicle_card(v) %}
-<div class="col"><article class="vcard h-100">
+<div class="col"><article class="vcard d-flex flex-column h-100">
   <a href="{{ url_for('vehicle', vid=v.id) }}" class="vtile d-block" aria-label="{{ v.brand }} {{ v.model }}">{{ car_svg(v.color) }}</a>
-  <div class="p-3">
-    <h2 class="h6 mb-1"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
-    <p class="text-muted small mb-2">{{ v.type }}, {{ v.fuel }}, {{ v.transmission }}</p>
-    <p class="price mb-2">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
-    <div class="d-flex justify-content-between align-items-center">
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <h2 class="h6 fw-bold mb-1"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
+    <p class="text-muted small mb-2">{{ v.type }} &middot; {{ v.fuel }} &middot; {{ v.transmission }}</p>
+    <p class="price fs-5 mb-3">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
+    <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
       {{ stock_badge(v) }}
-      <label class="small"><input type="checkbox" class="form-check-input me-1 cmp" form="compareForm" name="ids" value="{{ v.id }}">Compare</label>
+      <label class="small user-select-none mb-0" style="cursor:pointer"><input type="checkbox" class="form-check-input me-1 cmp" form="compareForm" name="ids" value="{{ v.id }}">Compare</label>
     </div>
   </div>
 </article></div>
