@@ -11,7 +11,7 @@
       <input id="q" class="form-control form-control-lg" name="q" value="{{ a.get('q','') }}" placeholder="Search by brand or model (e.g. Swift, Nexon, City)">
     </div>
     <div class="col-auto">
-      <button class="btn btn-amber btn-lg px-4">Search</button>
+      <button class="btn btn-amber btn-lg px-4">Search vehicles</button>
     </div>
   </form>
   <div class="d-flex flex-wrap align-items-center gap-2">
@@ -38,7 +38,7 @@
         <option value="">Name</option>
         <option value="price_asc" {{ 'selected' if a.get('sort')=='price_asc' }}>Price, low to high</option>
         <option value="price_desc" {{ 'selected' if a.get('sort')=='price_desc' }}>Price, high to low</option></select></div>
-    <div class="col-auto d-flex align-items-center gap-2"><button class="btn btn-ink px-3">Apply filters</button> <a class="btn btn-link text-decoration-none" href="{{ url_for('index') }}">Clear</a></div>
+    <div class="col-auto d-flex align-items-center gap-2"><button class="btn btn-ink px-3">Apply filters</button> <a class="btn btn-link text-decoration-none" href="{{ url_for('index') }}">Clear filters</a></div>
   </div>
 </form>
 
@@ -52,7 +52,10 @@
   {% for v in vehicles %}{{ vehicle_card(v) }}{% endfor %}
 </div>
 {% else %}
-<div class="empty">No vehicles match these filters. Widen the price range or clear a filter.</div>
+<div class="empty">
+  <p class="mb-3">No vehicles match these filters. Try widening the price range or resetting your filters.</p>
+  <a class="btn btn-amber btn-sm px-3" href="{{ url_for('index') }}">Reset all filters</a>
+</div>
 {% endif %}
 {% endblock %}
 {% block scripts %}

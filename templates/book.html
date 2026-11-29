@@ -59,8 +59,8 @@
       <dt class="col-7 fw-semibold pt-1 border-top">Balance payable at delivery</dt><dd class="col-5 text-end price pt-1 border-top" id="sumBalance">{{ (sel_price - sel_booking)|inr }}</dd>
     </dl>
   </div>
-  <button class="btn btn-amber mt-4">Place booking order</button>
-  <a class="btn btn-link mt-4" href="{{ url_for('vehicle', vid=v.id) }}">Cancel</a>
+  <button class="btn btn-amber mt-4">Place order &amp; proceed to pay</button>
+  <a class="btn btn-link mt-4" href="{{ url_for('vehicle', vid=v.id) }}">Back to vehicle</a>
 </form>
 </div></div>
 {% endblock %}

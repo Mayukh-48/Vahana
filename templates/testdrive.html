@@ -26,8 +26,8 @@
     {% if errors.get('contact') %}<div class="invalid-feedback">{{ errors['contact'] }}</div>{% endif %}
     <div class="form-text">10-digit mobile number starting with 6–9.</div>
   </div>
-  <button class="btn btn-amber">Confirm test drive</button>
-  <a class="btn btn-link" href="{{ url_for('vehicle', vid=v.id) }}">Cancel</a>
+  <button class="btn btn-amber">Book test drive</button>
+  <a class="btn btn-link" href="{{ url_for('vehicle', vid=v.id) }}">Back to vehicle</a>
 </form>
 </div></div>
 {% endblock %}

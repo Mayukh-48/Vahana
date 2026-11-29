@@ -491,6 +491,9 @@ def pay(oid):
     o = own_order(oid)
     if o["user_id"] != g.user["id"]:
         abort(403)
+    if o["status"] == "Cancelled":
+        flash("This order has been cancelled.", "error")
+        return redirect(url_for("order", oid=oid))
     if o["payment_status"] == "Paid":
         flash("This order is already paid.", "error")
         return redirect(url_for("order", oid=oid))
@@ -570,6 +573,22 @@ def invoice(oid):
         flash("Invoice not yet generated. It is available after the booking payment.", "error")
         return redirect(url_for("order", oid=oid))
     return render_template("invoice.html", o=o, p=p)
+
+
+@app.route("/orders/<int:oid>/cancel", methods=["POST"])
+@login_required
+def cancel_order(oid):
+    o = own_order(oid)
+    if o["user_id"] != g.user["id"]:
+        abort(403)
+    if o["payment_status"] == "Paid":
+        flash("Paid orders cannot be cancelled online. Contact the dealership.", "error")
+        return redirect(url_for("order", oid=oid))
+    if o["status"] != "Cancelled":
+        run("UPDATE orders SET status='Cancelled' WHERE id=?", (oid,))
+        notify(g.user["id"], f"Payment cancelled for order {oid_fmt(oid)}. Your booking has been cancelled.")
+        flash(f"Payment cancelled. Order {oid_fmt(oid)} has been cancelled.", "success")
+    return redirect(url_for("orders"))
 
 
 # ---------------------------------------------------------------- notifications (3.2.11)
@@ -684,6 +703,8 @@ def admin_orders():
         status = request.form.get("status")
         if o is None or status not in STATUSES:
             flash("Invalid order or status.", "error")
+        elif o["status"] == "Cancelled":
+            flash("Cancelled orders cannot be updated.", "error")
         elif o["payment_status"] != "Paid" and status != "Placed":
             flash("Payment is pending, so this order cannot move past 'Placed'.", "error")
         else:

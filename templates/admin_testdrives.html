@@ -9,6 +9,11 @@
  <td class="ps-3 fw-semibold">{{ t.id|tdid }}</td><td>{{ t.uname }}</td><td>{{ t.brand }} {{ t.model }}</td><td>{{ t.date }}</td><td>{{ t.slot }}</td><td>{{ t.contact }}</td>
  <td class="pe-3"><form method="post" class="d-flex gap-2"><input type="hidden" name="tid" value="{{ t.id }}">
    <select class="form-select form-select-sm" name="status" aria-label="Status for {{ t.id|tdid }}">{% for s in statuses %}<option {{ 'selected' if s==t.status }}>{{ s }}</option>{% endfor %}</select>
-   <button class="btn btn-sm btn-ink">Update</button></form></td></tr>{% endfor %}</tbody></table></div></div>
-{% else %}<div class="empty">No test drives have been requested yet.</div>{% endif %}
+   <button class="btn btn-sm btn-ink">Update status</button></form></td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}
+<div class="empty">
+  <p class="mb-3">No test drives have been requested yet.</p>
+  <a class="btn btn-outline-dark btn-sm px-3" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+{% endif %}
 {% endblock %}

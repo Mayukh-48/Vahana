@@ -50,8 +50,12 @@
         {% if errors.get('bank') %}<div class="invalid-feedback">{{ errors['bank'] }}</div>{% endif %}
         <div class="form-text">Select your net banking provider.</div>
       </div>
-      <button class="btn btn-amber w-100">Pay {{ o.booking_amount|inr }}</button>
+      <button class="btn btn-amber w-100">Pay booking amount ({{ o.booking_amount|inr }})</button>
       <p class="small text-muted mt-2 mb-0">Sandbox: a card ending 0000 is declined for insufficient funds, and one ending 9999 fails at the gateway. Any other valid details succeed.</p>
+    </form>
+    <form method="post" action="{{ url_for('cancel_order', oid=o.id) }}" class="mt-3">
+      <button class="btn btn-outline-danger w-100">Cancel payment</button>
+      <a class="btn btn-link btn-sm w-100 mt-1" href="{{ url_for('order', oid=o.id) }}">Pay later (view order)</a>
     </form>
   </div>
 </div>

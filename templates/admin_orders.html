@@ -7,8 +7,13 @@
 <thead><tr><th class="ps-3">Order</th><th>Customer</th><th>Vehicle</th><th>Showroom</th><th>Payment</th><th class="pe-3">Update status</th></tr></thead>
 <tbody>{% for o in rows %}<tr>
  <td class="ps-3 fw-semibold">{{ o.id|oid }}</td><td>{{ o.uname }}</td><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}</td><td>{{ o.showroom }}</td><td>{{ status_badge(o.payment_status) }}</td>
- <td class="pe-3"><form method="post" class="d-flex gap-2"><input type="hidden" name="order_id" value="{{ o.id }}">
+ <td class="pe-3">{% if o.status == 'Cancelled' %}{{ status_badge(o.status) }}{% else %}<form method="post" class="d-flex gap-2"><input type="hidden" name="order_id" value="{{ o.id }}">
    <select class="form-select form-select-sm" name="status" aria-label="Status for {{ o.id|oid }}">{% for s in statuses %}<option {{ 'selected' if s==o.status }}>{{ s }}</option>{% endfor %}</select>
-   <button class="btn btn-sm btn-ink">Update</button></form></td></tr>{% endfor %}</tbody></table></div></div>
-{% else %}<div class="empty">No orders have been placed yet.</div>{% endif %}
+   <button class="btn btn-sm btn-ink">Update status</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}
+<div class="empty">
+  <p class="mb-3">No orders have been placed yet.</p>
+  <a class="btn btn-outline-dark btn-sm px-3" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+{% endif %}
 {% endblock %}

@@ -6,7 +6,7 @@
 <thead><tr><th class="ps-3">Vehicle</th><th>Type</th><th>Fuel</th><th>Price</th><th>Stock</th><th>Status</th><th class="pe-3"></th></tr></thead>
 <tbody>{% for v in rows %}<tr class="{{ 'text-muted' if not v.active }}">
  <td class="ps-3 fw-semibold">{{ v.brand }} {{ v.model }}</td><td>{{ v.type }}</td><td>{{ v.fuel }}</td><td class="price">{{ v.price|inr }}</td><td>{{ v.stock }}</td><td>{{ 'Active' if v.active else 'Deactivated' }}</td>
- <td class="text-end text-nowrap pe-3"><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin_vehicle_edit', vid=v.id) }}">Edit</a>
- <form class="d-inline ms-1" method="post" action="{{ url_for('admin_vehicle_toggle', vid=v.id) }}"><button class="btn btn-sm btn-outline-secondary">{{ 'Deactivate' if v.active else 'Activate' }}</button></form></td>
+ <td class="text-end text-nowrap pe-3"><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin_vehicle_edit', vid=v.id) }}">Edit vehicle</a>
+ <form class="d-inline ms-1" method="post" action="{{ url_for('admin_vehicle_toggle', vid=v.id) }}"><button class="btn btn-sm btn-outline-secondary">{{ 'Deactivate vehicle' if v.active else 'Activate vehicle' }}</button></form></td>
 </tr>{% endfor %}</tbody></table></div></div>
 {% endblock %}
