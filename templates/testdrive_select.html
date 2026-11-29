@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import vehicle_image, stock_badge %}
+{% block title %}Book a test drive{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">Book a test drive</h1>
+  <p class="text-muted mb-0">Choose an in-stock vehicle to pick a showroom date and time slot.</p>
+</div>
+{% if vehicles %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+  {% for v in vehicles %}
+  <div class="col">
+    <article class="vcard d-flex flex-column h-100">
+      <div class="vtile">{{ vehicle_image(v) }}</div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+          <div>
+            <div class="text-muted small">{{ v.type }}</div>
+            <h2 class="h6 fw-bold mb-0">{{ v.brand }} {{ v.model }}</h2>
+          </div>
+          {{ stock_badge(v) }}
+        </div>
+        <div class="spec-row my-2">
+          <span class="spec-chip">{{ v.fuel }}</span>
+          <span class="spec-chip">{{ v.transmission }}</span>
+          {% if v.mileage %}<span class="spec-chip">{{ v.mileage }}</span>{% endif %}
+        </div>
+        <div class="mt-auto pt-3">
+          <a class="btn btn-amber w-100" href="{{ url_for('testdrive', vid=v.id) }}">Choose date &amp; slot</a>
+        </div>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <p class="mb-3">No vehicles are currently available for a test drive.</p>
+  <a class="btn btn-amber px-3" href="{{ url_for('index') }}">Browse vehicles</a>
+</div>
+{% endif %}
+{% endblock %}

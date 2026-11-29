@@ -382,6 +382,12 @@ def emi():
 
 
 # ---------------------------------------------------------------- test drive (3.2.6)
+@app.route("/testdrive")
+def testdrive_select():
+    vehicles = q("SELECT * FROM vehicles WHERE active=1 AND stock>0 ORDER BY brand, model")
+    return render_template("testdrive_select.html", vehicles=vehicles)
+
+
 @app.route("/testdrive/<int:vid>", methods=["GET", "POST"])
 @login_required
 def testdrive(vid):
