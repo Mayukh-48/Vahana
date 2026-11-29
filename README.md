@@ -1,60 +1,137 @@
-# Vahana - Online Vehicle Sales System
+# Vahana: Online Vehicle Sales System (OVSS)
 
 **Compare. Calculate. Drive.**
-Mini-project for Software Engineering (CSE 5th semester, Techno Main Salt Lake).
-Python Flask + SQLite + HTML/CSS/JavaScript with Bootstrap. Built from the OVSS SRS v1.0.
 
-## Run it
-```
+Vahana is a web-based vehicle sales platform where customers search and compare vehicles, calculate EMIs, book test drives, reserve a vehicle with an online booking payment and track their orders, while dealers manage inventory, orders and test drives from an admin panel.
+
+**Live demo:** https://vahana-9wwu.onrender.com/
+*(Hosted on a free Render instance. The first load after a period of inactivity can take up to a minute.)*
+
+---
+
+## Highlights
+
+The three features that set the system apart from a plain catalogue:
+
+| Feature | What it does |
+| --- | --- |
+| **Side-by-side comparison** | Compare 2 to 3 vehicles on price, fuel, transmission, mileage, engine, power and seating. |
+| **EMI calculator** | Computes the monthly instalment, total interest and total payable from price, down payment, interest rate and tenure. It can be opened pre-filled from any vehicle or order. |
+| **Test drive booking** | Pick a date and time slot for any in-stock vehicle. Past dates and already-booked slots are rejected, and bookings can be cancelled. |
+
+## Features
+
+| Feature | Status |
+| --- | --- |
+| Registration and login: validation, hashed passwords, blocked-account check, role-based access | Done |
+| Vehicle search and filtering: keyword, type, fuel, transmission, price range, sorting | Done |
+| Vehicle details and live stock availability | Done |
+| Vehicle comparison (2 to 3 vehicles) | Done |
+| EMI calculator | Done |
+| Test drive booking and cancellation | Done |
+| Online vehicle booking: variant, colour, showroom | Done |
+| Online payment (UPI, card, net banking) | Simulated gateway |
+| Order tracking and printable invoice/receipt | Done |
+| Inventory management: add, edit, activate/deactivate vehicles | Done |
+| Notifications | In-app inbox; email/SMS simulated in the server console |
+
+**Admin panel:** dashboard (active vehicles, units in stock, orders, revenue, scheduled test drives, low-stock alerts), vehicle management, order status updates, test drive management.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Back end | Python 3, Flask |
+| Database | SQLite (created and seeded automatically on first run) |
+| Front end | HTML, CSS, JavaScript, Bootstrap 5, Jinja2 templates |
+| Hosting | Render (auto-deploys from `main`) with Gunicorn |
+
+## Getting started
+
+**Requirements:** Python 3.10 or newer.
+
+```bash
+git clone https://github.com/Mayukh-48/OVSS.git
+cd OVSS
+
 python -m venv venv
-venv\Scripts\activate        # Windows  (macOS/Linux: source venv/bin/activate)
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
+
 pip install -r requirements.txt
 python app.py
 ```
-Open http://127.0.0.1:5000. The database (`ovss.db`) is created and seeded with 12 vehicles on first run.
 
-## Demo accounts
+Open http://127.0.0.1:5000. On first run the app creates `ovss.db` and seeds 12 vehicles and two demo accounts. To reset the data, stop the app and delete `ovss.db`.
+
+### Demo accounts
+
 | Role | Login | Password |
 | --- | --- | --- |
-| Customer | demo@ovss.com | Demo@1234 |
-| Dealer/Admin | admin@ovss.com | Admin@123 |
+| Customer | `demo@ovss.com` | `Demo@1234` |
+| Dealer / Admin | `admin@ovss.com` | `Admin@123` |
 
-## SRS coverage
-| SRS section | Feature | Status |
-| --- | --- | --- |
-| 3.2.1 | Registration and login (hashed passwords, validation, blocked-account check) | Done |
-| 3.2.2 | Vehicle search and filtering (homepage hero search, quick links, type, fuel, transmission, price range, sort) | Done |
-| 3.2.3 | Vehicle details and availability check | Done |
-| 3.2.4 | Vehicle comparison (2 to 3 vehicles, side by side) | Done |
-| 3.2.5 | EMI calculator (EMI, total interest, total payable) | Done |
-| 3.2.6 | Test drive booking (slot clash and past-date checks, cancel) | Done |
-| 3.2.7 | Online vehicle booking (variant, colour, showroom) | Done |
-| 3.2.8 | Online payment | Simulated gateway (UPI, card, net banking) |
-| 3.2.9 | Order tracking and invoice/receipt | Done |
-| 3.2.10 | Inventory management (add, edit, activate/deactivate) | Done |
-| 3.2.11 | Notifications | In-app list; email/SMS simulated in the console |
+You can also register a new customer account. Passwords need at least 8 characters with letters and numbers, and mobile numbers must be valid 10-digit Indian numbers.
 
-## Sandbox payment rules
-Card ending `0000` is declined (insufficient funds); card ending `9999` fails (gateway failure); any other valid details succeed.
-Stock is reduced by one when a booking payment succeeds.
+### Trying the payment flow
 
-## UI & homepage notes
-- **Brand & tagline:** User-facing pages, titles (`- Vahana`), navbar, footer (`Vahana — Compare. Calculate. Drive. Payment and email/SMS are simulated; prices are indicative.`), and welcome notifications use **Vahana** and **Compare. Calculate. Drive.** (with `<meta name="description">` and `static/favicon.svg` in `base.html`), while keeping **Online Vehicle Sales System** as the descriptive system name under the brand on the booking receipt and in the README title (and keeping `ovss.db` and demo logins unchanged). The inline SVG `logo_mark` macro (`templates/macros.html`) appears in the navbar (`Vahana home`), on the receipt header, and above the login and register forms.
-- **Homepage hero:** Deep teal panel (`--hero-bg: #0D4D45` in light mode) with white headline, **Vahana · Compare. Calculate. Drive.** tagline, search bar (`?q=`), and quick-browse icon pill links for `Hatchback`, `Sedan`, `SUV` (`?type=...`), and `EV` (`?fuel=Electric`) backed by the existing `/` query logic, followed by a 3-card feature strip (**Compare side by side** scrolling to `#catalogue`, **Instant EMI** opening `/emi`, and **Book a test drive** opening `/testdrive` to pick any in-stock vehicle).
-- **Visual design:** Light mode uses a cool-tinted page background (`#EDF3F5`) with white cards (`#FFFFFF`), soft-tinted photo tiles (`--vtile-bg`), amber-accented card price boxes (`--price-bg`), and teal hover borders (`--teal`), paired with `Syne` (via `--font-brand`) for the **Vahana** wordmark, `Sora` headings, `Manrope` body text, and sticky-footer layout (all colours stored as CSS variables in `static/style.css`; dark theme unchanged).
-- **Form feedback:** Auth, catalogue filter, EMI, test drive, booking, payment, and admin vehicle forms show short hints under fields, inline validation errors (`.is-invalid` / `.invalid-feedback`) next to invalid fields, and keep typed values on validation failure (excluding passwords and card CVV).
-- **Vehicle images:** The `vehicles` table has an `image` column (with an **Image URL** field in the admin vehicle form). All 12 seeded models use local studio photos in `static/images/`, while vehicles without an image (such as a blank admin entry) fall back to the coloured SVG illustration.
-- **Vehicle cards:** Each catalogue card displays key specs at a glance (`fuel`, `transmission`, and `mileage` chips) alongside a pill stock badge (`In stock (N)`, `Only N left`, or `Out of stock`), a **View details** link, and the **Compare** checkbox.
-- **Booking flow & summary:** The booking flow (`book.html`, `pay.html`, `order.html`) displays a 3-step progress indicator (**Choose options**, **Pay**, **Confirmed**), and the booking form previews the vehicle price, 2% booking amount due now, and balance payable at delivery before submission (updating dynamically when the variant changes). The payment page (`/pay/<oid>`) and order details (`/orders/<oid>`) include a **Calculate EMI for this vehicle** link/button that pre-fills `/emi?vehicle=<vid>&price=<amount>` using the order's variant price. Unpaid orders can be cancelled via **Cancel payment** on the payment page (`/pay/<oid>`), **My orders** (`/orders`), or **Order details** (`/orders/<oid>`).
-- **Theme toggle & accessibility:** Navbar includes a **Dark mode / Light mode** toggle that saves the preference in browser `localStorage` (`ovss-theme`) via Bootstrap's `data-bs-theme`, paired with dark-mode contrast tokens, responsive mobile rules (including a 2x2 order tracking grid and stacked booking steps on small screens), and visible `:focus-visible` outlines.
-- **Empty states, alerts & buttons:** Empty list/search/error pages include clear next-action buttons (`Browse vehicles`, `Reset all filters`, `Back to dashboard`), flash messages use dismissible Bootstrap alerts, and action buttons use explicit labels (`Search vehicles`, `Clear filters`, `View order`, `Pay booking amount`, `Cancel test drive`, `Update status`, `Edit vehicle`).
-- **Sticky action & compare bars:** On the vehicle detail page (`/vehicle/<vid>`), small screens (`< 768px`) show a fixed bottom bar with **Book**, **Test drive**, and **EMI** (or **Out of stock** and **Calculate EMI** when out of stock). On `/`, the compare selection bar sits sticky at the bottom of the vehicle list.
+The payment gateway is simulated. Any valid details succeed except these test values:
 
-## Project layout
+| Input | Result |
+| --- | --- |
+| Card number ending `0000` | Declined: insufficient funds |
+| Card number ending `9999` | Failed: payment gateway failure |
+| Any other valid UPI ID, card or bank | Success |
+
+A successful payment confirms the order, generates the invoice and reduces stock by one.
+
+## Business rules
+
+- **Booking amount:** 2% of the vehicle price for the chosen variant, rounded to the nearest ₹100. The balance is payable at delivery.
+- **Variants:** Base, Mid and Top. Each level adds ₹40,000 to the base price.
+- **Order lifecycle:** Placed, Confirmed, Ready for delivery, Delivered. Orders move past *Placed* only after payment. Unpaid orders can be cancelled; paid orders cannot be cancelled online.
+- **Comparison:** 2 to 3 vehicles at a time.
+- **EMI limits:** tenure 6 to 84 months, interest rate above 0% and up to 30% a year, down payment lower than the price.
+- **Test drives:** one booking per vehicle, date and time slot, and the date must be today or later.
+- **Formula:** `EMI = P × r × (1 + r)^n / ((1 + r)^n − 1)`, where P is the loan amount, r the monthly rate and n the number of months.
+
+## Project structure
+
 ```
-app.py            routes, validation, database setup and seed data
-templates/        Jinja2 pages (customer pages and admin pages)
-static/style.css   styling and visual design tokens
-static/favicon.svg  Vahana SVG browser favicon
-static/images/      local vehicle photos used by the seed data
+OVSS/
+├── app.py              # routes, validation, business logic, database setup and seed data
+├── requirements.txt    # Flask, Gunicorn
+├── render.yaml         # Render deployment configuration
+├── templates/          # Jinja2 pages (customer and admin)
+└── static/
+    ├── style.css       # design tokens, light and dark themes
+    ├── favicon.svg
+    └── images/         # local vehicle photos used by the seed data
 ```
+
+## Deployment
+
+The repository includes a `render.yaml` blueprint. Pushing to `main` triggers an automatic deploy on Render, which runs:
+
+```
+pip install -r requirements.txt
+gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+```
+
+Set the `OVSS_SECRET` environment variable for the session key. The blueprint generates one automatically.
+
+## Known limitations
+
+This is a prototype, not a production system.
+
+- Payment and email/SMS are simulated; no real money or messages are sent.
+- SQLite on Render's free tier is ephemeral, so data resets on restart or redeploy.
+- Forms do not yet include CSRF tokens.
+- There is no admin screen for blocking or unblocking users; the login check for blocked accounts is in place.
+- Vehicle delivery, RTO registration, insurance and loan sanctioning are out of scope.
+
+**Future work:** loan-partner integration, trade-in valuation, insurance and RTO assistance, 360° vehicle views, a mobile app and AI-based recommendations.
+
+## Author
+
+**Mayukh Saha**
