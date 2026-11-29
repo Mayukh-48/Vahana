@@ -42,15 +42,14 @@
   </div>
 </form>
 
-<form id="compareForm" action="{{ url_for('compare') }}" method="get" class="comparebar mb-4">
-  <span class="small fw-medium" id="cmpCount">Tick Compare on 2 or {{ MAX_COMPARE }} vehicles</span>
-  <button class="btn btn-amber btn-sm px-3" id="cmpBtn" disabled>Compare selected</button>
-</form>
-
 {% if vehicles %}
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
   {% for v in vehicles %}{{ vehicle_card(v) }}{% endfor %}
 </div>
+<form id="compareForm" action="{{ url_for('compare') }}" method="get" class="comparebar mt-4">
+  <span class="small fw-medium" id="cmpCount">Tick Compare on 2 or {{ MAX_COMPARE }} vehicles</span>
+  <button class="btn btn-amber btn-sm px-3" id="cmpBtn" disabled>Compare selected</button>
+</form>
 {% else %}
 <div class="empty">
   <p class="mb-3">No vehicles match these filters. Try widening the price range or resetting your filters.</p>
@@ -61,7 +60,7 @@
 {% block scripts %}
 <script>
 const boxes=[...document.querySelectorAll('.cmp')], btn=document.getElementById('cmpBtn'), lbl=document.getElementById('cmpCount'), MAX={{ MAX_COMPARE }};
-function sync(){const n=boxes.filter(b=>b.checked).length;btn.disabled=n<2;lbl.textContent=n+' selected (choose 2 to '+MAX+')';
+function sync(){if(!btn)return;const n=boxes.filter(b=>b.checked).length;btn.disabled=n<2;lbl.textContent=n+' selected (choose 2 to '+MAX+')';
  boxes.forEach(b=>{if(!b.checked)b.disabled=n>=MAX;});}
 boxes.forEach(b=>b.addEventListener('change',sync));sync();
 </script>

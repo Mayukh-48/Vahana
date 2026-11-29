@@ -25,4 +25,17 @@
     </div>
   </div>
 </div>
+<div class="d-md-none" style="height: 4.5rem" aria-hidden="true"></div>
+<div class="mobile-action-bar d-md-none">
+  <div class="d-flex gap-2">
+    {% if v.stock > 0 %}
+    <a class="btn btn-amber flex-fill" href="{{ url_for('book', vid=v.id) }}">Book</a>
+    <a class="btn btn-ink flex-fill" href="{{ url_for('testdrive', vid=v.id) }}">Test drive</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">EMI</a>
+    {% else %}
+    <button class="btn btn-secondary flex-fill" disabled>Out of stock</button>
+    <a class="btn btn-outline-dark flex-fill" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
