@@ -384,6 +384,21 @@ a:hover {
   background: var(--compare-bg);
   border: 1px solid var(--compare-line);
   border-radius: 8px;
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 1010;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+.mobile-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1020;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding: 0.65rem 0.75rem;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
 }
 
 .empty {
