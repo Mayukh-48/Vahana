@@ -29,7 +29,6 @@
   --compare-line: #BCD6D0;
   --nav-link: #D2DFDD;
   --nav-disabled: #9FB1AE;
-  --toggler-bg: #D9DFDD;
   --focus-ring: rgba(14, 124, 107, 0.22);
   --card-shadow: rgba(14, 77, 69, 0.12);
   --radius: 10px;
@@ -133,9 +132,21 @@ a:hover { color: var(--teal-dark); }
   color: var(--nav-disabled);
   background: transparent;
 }
-.navbar-toggler {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: var(--toggler-bg);
+.topbar .navbar-toggler {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  transition: background-color var(--ease), border-color var(--ease), box-shadow var(--ease);
+}
+.topbar .navbar-toggler:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+.topbar .navbar-toggler:focus {
+  box-shadow: 0 0 0 3px var(--amber);
+}
+.topbar .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.95%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 .btn-theme-toggle {
   color: var(--on-ink);
