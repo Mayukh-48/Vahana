@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS vehicles(
   id INTEGER PRIMARY KEY, brand TEXT NOT NULL, model TEXT NOT NULL, type TEXT NOT NULL,
   fuel TEXT NOT NULL, transmission TEXT NOT NULL, price INTEGER NOT NULL,
   mileage TEXT, engine TEXT, power TEXT, seats INTEGER, color TEXT DEFAULT '#888888',
-  variants TEXT, colours TEXT, stock INTEGER NOT NULL DEFAULT 0, description TEXT,
+  image TEXT, variants TEXT, colours TEXT, stock INTEGER NOT NULL DEFAULT 0, description TEXT,
   active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS test_drives(
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, vehicle_id INTEGER NOT NULL,
@@ -50,20 +50,20 @@ CREATE TABLE IF NOT EXISTS notifications(
   is_read INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);
 """
 
-# brand, model, type, fuel, transmission, price, mileage, engine, power, seats, colour, stock
+# brand, model, type, fuel, transmission, price, mileage, engine, power, seats, colour, stock, image
 SEED = [
- ("Maruti Suzuki", "Swift", "Hatchback", "Petrol", "Manual", 650000, "24 km/l", "1197 cc", "82 bhp", 5, "#C0392B", 6),
- ("Hyundai", "i20", "Hatchback", "Petrol", "Manual", 780000, "20 km/l", "1197 cc", "83 bhp", 5, "#2E86C1", 4),
- ("Maruti Suzuki", "Dzire", "Sedan", "CNG", "Manual", 900000, "31 km/kg", "1197 cc", "76 bhp", 5, "#B8C2C6", 5),
- ("Honda", "City", "Sedan", "Petrol", "Automatic", 1240000, "17.8 km/l", "1498 cc", "119 bhp", 5, "#5D6D7E", 3),
- ("Tata", "Nexon", "SUV", "Diesel", "Manual", 1150000, "23 km/l", "1497 cc", "113 bhp", 5, "#16A085", 5),
- ("Tata", "Nexon EV", "SUV", "Electric", "Automatic", 1490000, "465 km range", "40.5 kWh", "143 bhp", 5, "#1F618D", 2),
- ("Hyundai", "Creta", "SUV", "Petrol", "Automatic", 1500000, "17 km/l", "1497 cc", "113 bhp", 5, "#34495E", 4),
- ("Kia", "Seltos", "SUV", "Diesel", "Automatic", 1650000, "20 km/l", "1493 cc", "114 bhp", 5, "#A04000", 3),
- ("Skoda", "Slavia", "Sedan", "Petrol", "Automatic", 1700000, "18.7 km/l", "1498 cc", "148 bhp", 5, "#7D3C98", 0),
- ("Mahindra", "XUV700", "SUV", "Diesel", "Automatic", 2000000, "16 km/l", "2184 cc", "182 bhp", 7, "#2C3E50", 2),
- ("Toyota", "Innova Hycross", "MUV", "Hybrid", "Automatic", 2000000, "23 km/l", "1987 cc", "183 bhp", 7, "#D5D8DC", 3),
- ("MG", "ZS EV", "SUV", "Electric", "Automatic", 1800000, "461 km range", "50.3 kWh", "174 bhp", 5, "#117A65", 1),
+ ("Maruti Suzuki", "Swift", "Hatchback", "Petrol", "Manual", 650000, "24 km/l", "1197 cc", "82 bhp", 5, "#C0392B", 6, "/static/images/swift.jpg"),
+ ("Hyundai", "i20", "Hatchback", "Petrol", "Manual", 780000, "20 km/l", "1197 cc", "83 bhp", 5, "#2E86C1", 4, "/static/images/i20.jpg"),
+ ("Maruti Suzuki", "Dzire", "Sedan", "CNG", "Manual", 900000, "31 km/kg", "1197 cc", "76 bhp", 5, "#B8C2C6", 5, "/static/images/dzire.jpg"),
+ ("Honda", "City", "Sedan", "Petrol", "Automatic", 1240000, "17.8 km/l", "1498 cc", "119 bhp", 5, "#5D6D7E", 3, "/static/images/city.jpg"),
+ ("Tata", "Nexon", "SUV", "Diesel", "Manual", 1150000, "23 km/l", "1497 cc", "113 bhp", 5, "#16A085", 5, "/static/images/nexon.jpg"),
+ ("Tata", "Nexon EV", "SUV", "Electric", "Automatic", 1490000, "465 km range", "40.5 kWh", "143 bhp", 5, "#1F618D", 2, "/static/images/nexon-ev.jpg"),
+ ("Hyundai", "Creta", "SUV", "Petrol", "Automatic", 1500000, "17 km/l", "1497 cc", "113 bhp", 5, "#34495E", 4, "/static/images/creta.jpg"),
+ ("Kia", "Seltos", "SUV", "Diesel", "Automatic", 1650000, "20 km/l", "1493 cc", "114 bhp", 5, "#A04000", 3, "/static/images/seltos.jpg"),
+ ("Skoda", "Slavia", "Sedan", "Petrol", "Automatic", 1700000, "18.7 km/l", "1498 cc", "148 bhp", 5, "#7D3C98", 0, "/static/images/slavia.jpg"),
+ ("Mahindra", "XUV700", "SUV", "Diesel", "Automatic", 2000000, "16 km/l", "2184 cc", "182 bhp", 7, "#2C3E50", 2, "/static/images/xuv700.jpg"),
+ ("Toyota", "Innova Hycross", "MUV", "Hybrid", "Automatic", 2000000, "23 km/l", "1987 cc", "183 bhp", 7, "#D5D8DC", 3, ""),
+ ("MG", "ZS EV", "SUV", "Electric", "Automatic", 1800000, "461 km range", "50.3 kWh", "174 bhp", 5, "#117A65", 1, ""),
 ]
 
 
@@ -103,11 +103,11 @@ def init_db():
     db = sqlite3.connect(DB_PATH)
     db.executescript(SCHEMA)
     if not db.execute("SELECT 1 FROM vehicles").fetchone():
-        for b, m, t, f, tr, p, mi, en, pw, se, c, st in SEED:
+        for b, m, t, f, tr, p, mi, en, pw, se, c, st, img in SEED:
             db.execute(
                 "INSERT INTO vehicles(brand,model,type,fuel,transmission,price,mileage,engine,power,seats,"
-                "color,variants,colours,stock,description) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (b, m, t, f, tr, p, mi, en, pw, se, c, "Base,Mid,Top",
+                "color,image,variants,colours,stock,description) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (b, m, t, f, tr, p, mi, en, pw, se, c, img, "Base,Mid,Top",
                  "Pearl White,Midnight Black,Silver Grey", st,
                  f"The {b} {m} is a {tr.lower()} {f.lower()} {t.lower()} with seating for {se}."))
     if not db.execute("SELECT 1 FROM users").fetchone():
@@ -604,7 +604,7 @@ def admin_vehicles():
 def read_vehicle_form(vid=None):
     f = request.form
     d = {k: f.get(k, "").strip() for k in ("brand", "model", "type", "fuel", "transmission", "mileage", "engine",
-                                            "power", "color", "variants", "colours", "description")}
+                                            "power", "color", "image", "variants", "colours", "description")}
     price, stock, seats = to_num(f.get("price"), int), to_num(f.get("stock"), int), to_num(f.get("seats"), int)
     d.update(price=price, stock=stock, seats=seats, active=1 if f.get("active") else 0)
     raw = {**d, "price": f.get("price", "").strip(), "stock": f.get("stock", "").strip(),
@@ -620,6 +620,8 @@ def read_vehicle_form(vid=None):
         errors["stock"] = "Enter a valid stock quantity (0 or more)."
     if seats is not None and seats <= 0:
         errors["seats"] = "Seats must be positive."
+    if d["image"] and not d["image"].startswith(("http://", "https://", "/static/", "static/")):
+        errors["image"] = "Enter a valid image URL (http/https) or /static/images/... path."
     if not errors and q("SELECT 1 FROM vehicles WHERE lower(brand)=? AND lower(model)=? AND id!=?",
                         (d["brand"].lower(), d["model"].lower(), vid or 0), one=True):
         errors["model"] = "This vehicle is already in the catalogue."
@@ -627,7 +629,7 @@ def read_vehicle_form(vid=None):
 
 
 COLS = ("brand", "model", "type", "fuel", "transmission", "price", "mileage", "engine", "power", "seats",
-        "color", "variants", "colours", "stock", "description", "active")
+        "color", "image", "variants", "colours", "stock", "description", "active")
 
 
 @app.route("/admin/vehicles/new", methods=["GET", "POST"])

@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import car_svg, stock_badge %}
+{% from 'macros.html' import vehicle_image, stock_badge %}
 {% block title %}{{ v.brand }} {{ v.model }}{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{{ url_for('index') }}">Vehicles</a></li><li class="breadcrumb-item active">{{ v.brand }} {{ v.model }}</li></ol></nav>
 <div class="row g-4 align-items-start">
-  <div class="col-lg-6"><div class="vtile big">{{ car_svg(v.color) }}</div></div>
+  <div class="col-lg-6"><div class="vtile big">{{ vehicle_image(v) }}</div></div>
   <div class="col-lg-6">
     <h1 class="h3 mb-1">{{ v.brand }} {{ v.model }}</h1>
     <p class="price fs-4 mb-2">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom, base variant</span></p>

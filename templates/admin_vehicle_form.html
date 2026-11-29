@@ -27,7 +27,13 @@
     <div class="col-md-4">
       <label class="form-label" for="color">Colour shown on cards</label>
       <input class="form-control form-control-color" type="color" id="color" name="color" value="{{ v.get('color') or '#888888' }}">
-      <div class="form-text">Used for the vehicle card illustration.</div>
+      <div class="form-text">Used for the fallback SVG illustration when no image is set.</div>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label" for="image">Image URL</label>
+      <input class="form-control {{ 'is-invalid' if errors.get('image') }}" id="image" name="image" value="{{ v.get('image') or '' }}" placeholder="/static/images/swift.jpg or https://...">
+      {% if errors.get('image') %}<div class="invalid-feedback">{{ errors['image'] }}</div>{% endif %}
+      <div class="form-text">Optional path (e.g. /static/images/swift.jpg) or full http(s) URL. Leave blank to use the SVG illustration.</div>
     </div>
     <div class="col-md-6">
       <label class="form-label" for="variants">Variants (comma separated, cheapest first)</label>

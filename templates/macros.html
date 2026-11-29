@@ -7,10 +7,19 @@
 </svg>
 {% endmacro %}
 
+{% macro vehicle_image(v) %}
+{% if v.image %}
+  {% set src = v.image if v.image.startswith(('http://', 'https://', '/')) else '/' + v.image %}
+  <img src="{{ src }}" alt="{{ v.brand }} {{ v.model }}" class="car-img">
+{% else %}
+  {{ car_svg(v.color) }}
+{% endif %}
+{% endmacro %}
+
 {% macro stock_badge(v) %}
-{% if v.stock <= 0 %}<span class="badge text-bg-danger">Out of stock</span>
-{% elif v.stock <= 2 %}<span class="badge text-bg-warning">Only {{ v.stock }} left</span>
-{% else %}<span class="badge text-bg-success">In stock ({{ v.stock }})</span>{% endif %}
+{% if v.stock <= 0 %}<span class="badge rounded-pill px-2 py-1 text-bg-danger">Out of stock</span>
+{% elif v.stock <= 2 %}<span class="badge rounded-pill px-2 py-1 text-bg-warning">Only {{ v.stock }} left</span>
+{% else %}<span class="badge rounded-pill px-2 py-1 text-bg-success">In stock ({{ v.stock }})</span>{% endif %}
 {% endmacro %}
 
 {% macro status_badge(s) %}
@@ -19,13 +28,23 @@
 
 {% macro vehicle_card(v) %}
 <div class="col"><article class="vcard d-flex flex-column h-100">
-  <a href="{{ url_for('vehicle', vid=v.id) }}" class="vtile d-block" aria-label="{{ v.brand }} {{ v.model }}">{{ car_svg(v.color) }}</a>
+  <a href="{{ url_for('vehicle', vid=v.id) }}" class="vtile" aria-label="{{ v.brand }} {{ v.model }}">{{ vehicle_image(v) }}</a>
   <div class="p-3 d-flex flex-column flex-grow-1">
-    <h2 class="h6 fw-bold mb-1"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
-    <p class="text-muted small mb-2">{{ v.type }} &middot; {{ v.fuel }} &middot; {{ v.transmission }}</p>
-    <p class="price fs-5 mb-3">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
-    <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+      <div>
+        <div class="text-muted small">{{ v.type }}</div>
+        <h2 class="h6 fw-bold mb-0"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
+      </div>
       {{ stock_badge(v) }}
+    </div>
+    <div class="spec-row my-2">
+      <span class="spec-chip">{{ v.fuel }}</span>
+      <span class="spec-chip">{{ v.transmission }}</span>
+      {% if v.mileage %}<span class="spec-chip">{{ v.mileage }}</span>{% endif %}
+    </div>
+    <p class="price fs-5 mb-3 mt-1">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
+    <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+      <a href="{{ url_for('vehicle', vid=v.id) }}" class="small fw-semibold text-decoration-none">View details</a>
       <label class="small user-select-none mb-0" style="cursor:pointer"><input type="checkbox" class="form-check-input me-1 cmp" form="compareForm" name="ids" value="{{ v.id }}">Compare</label>
     </div>
   </div>

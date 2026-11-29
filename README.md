@@ -41,10 +41,13 @@ Stock is reduced by one when a booking payment succeeds.
 - **Homepage hero:** Includes the headline, search bar (`?q=`), and quick links for `Hatchback`, `Sedan`, `SUV` (`?type=...`), and `EV` (`?fuel=Electric`) backed by the existing `/` query logic.
 - **Visual design:** Uses the dark ink (`#1B2A2F`), teal (`#0E7C6B`), and amber (`#F2A900`) theme with `Sora` headings, `Manrope` body text, consistent `.panel`/`.vcard` spacing, and sticky-footer layout.
 - **Form feedback:** Auth, catalogue filter, EMI, test drive, booking, payment, and admin vehicle forms show short hints under fields, inline validation errors (`.is-invalid` / `.invalid-feedback`) next to invalid fields, and keep typed values on validation failure (excluding passwords and card CVV).
+- **Vehicle images:** The `vehicles` table has an `image` column (with an **Image URL** field in the admin vehicle form). Ten seeded models use local studio photos in `static/images/`, while vehicles without an image (`Toyota Innova Hycross`, `MG ZS EV`, or blank admin entries) fall back to the coloured SVG illustration.
+- **Vehicle cards:** Each catalogue card displays key specs at a glance (`fuel`, `transmission`, and `mileage` chips) alongside a pill stock badge (`In stock (N)`, `Only N left`, or `Out of stock`), a **View details** link, and the **Compare** checkbox.
 
 ## Project layout
 ```
 app.py            routes, validation, database setup and seed data
 templates/        Jinja2 pages (customer pages and admin pages)
 static/style.css  styling and visual design tokens
+static/images/    local vehicle photos used by the seed data
 ```

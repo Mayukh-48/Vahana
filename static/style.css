@@ -208,25 +208,47 @@ a:hover { color: var(--teal-dark); }
 .vtile {
   background: linear-gradient(180deg, #EBF0EE 0%, #DDE5E2 100%);
   border-bottom: 1px solid var(--line);
-  padding: 1.5rem 1.75rem 1rem;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 .vtile.big {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 2.75rem 2.25rem 1.75rem;
 }
 .vtile.sm {
-  background: none;
-  border-bottom: 0;
-  padding: 0 1rem 0.4rem;
-  max-width: 170px;
-  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: 160px;
+  margin: 0 auto 0.5rem;
+}
+.car-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .car-svg {
-  width: 100%;
+  width: 78%;
   height: auto;
   display: block;
   filter: drop-shadow(0 6px 8px rgba(27, 42, 47, 0.12));
+}
+.spec-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.spec-chip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 .price {
   font-weight: 700;
