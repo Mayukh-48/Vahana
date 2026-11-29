@@ -39,9 +39,9 @@ Card ending `0000` is declined (insufficient funds); card ending `9999` fails (g
 Stock is reduced by one when a booking payment succeeds.
 
 ## UI & homepage notes
-- **Brand & tagline:** User-facing pages, titles (`- Vahana`), navbar, footer, and welcome notifications use **Vahana** and **Compare. Calculate. Drive.** (with `<meta name="description">` in `base.html`), while keeping **Online Vehicle Sales System** as the descriptive system name under the brand on the booking receipt and in the README title (and keeping `ovss.db` and demo logins unchanged).
+- **Brand & tagline:** User-facing pages, titles (`- Vahana`), navbar, footer (`Vahana — Compare. Calculate. Drive. Payment and email/SMS are simulated; prices are indicative.`), and welcome notifications use **Vahana** and **Compare. Calculate. Drive.** (with `<meta name="description">` and `static/favicon.svg` in `base.html`), while keeping **Online Vehicle Sales System** as the descriptive system name under the brand on the booking receipt and in the README title (and keeping `ovss.db` and demo logins unchanged). The inline SVG `logo_mark` macro (`templates/macros.html`) appears in the navbar (`Vahana home`), on the receipt header, and above the login and register forms.
 - **Homepage hero:** Includes the headline, search bar (`?q=`), and quick links for `Hatchback`, `Sedan`, `SUV` (`?type=...`), and `EV` (`?fuel=Electric`) backed by the existing `/` query logic.
-- **Visual design:** Uses the dark ink (`#1B2A2F`), teal (`#0E7C6B`), and amber (`#F2A900`) theme with `Sora` headings, `Manrope` body text, consistent `.panel`/`.vcard` spacing, and sticky-footer layout.
+- **Visual design:** Uses the dark ink (`#1B2A2F`), teal (`#0E7C6B`), and amber (`#F2A900`) theme with `Syne` (via `--font-brand`) for the **Vahana** wordmark, `Sora` headings, `Manrope` body text, consistent `.panel`/`.vcard` spacing, and sticky-footer layout.
 - **Form feedback:** Auth, catalogue filter, EMI, test drive, booking, payment, and admin vehicle forms show short hints under fields, inline validation errors (`.is-invalid` / `.invalid-feedback`) next to invalid fields, and keep typed values on validation failure (excluding passwords and card CVV).
 - **Vehicle images:** The `vehicles` table has an `image` column (with an **Image URL** field in the admin vehicle form). All 12 seeded models use local studio photos in `static/images/`, while vehicles without an image (such as a blank admin entry) fall back to the coloured SVG illustration.
 - **Vehicle cards:** Each catalogue card displays key specs at a glance (`fuel`, `transmission`, and `mileage` chips) alongside a pill stock badge (`In stock (N)`, `Only N left`, or `Out of stock`), a **View details** link, and the **Compare** checkbox.
@@ -54,6 +54,7 @@ Stock is reduced by one when a booking payment succeeds.
 ```
 app.py            routes, validation, database setup and seed data
 templates/        Jinja2 pages (customer pages and admin pages)
-static/style.css  styling and visual design tokens
-static/images/    local vehicle photos used by the seed data
+static/style.css   styling and visual design tokens
+static/favicon.svg  Vahana SVG browser favicon
+static/images/      local vehicle photos used by the seed data
 ```
