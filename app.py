@@ -356,10 +356,18 @@ def compare():
 def emi():
     vehicles = q("SELECT id, brand, model, price FROM vehicles WHERE active=1 ORDER BY brand, model")
     a, result, errors = request.args, None, {}
+    v = q("SELECT * FROM vehicles WHERE id=? AND active=1", (a.get("vehicle", type=int),), one=True) \
+        if a.get("vehicle") else None
+    raw_price = a.get("price")
+    # Prefer the URL/form price when given (e.g. an order's variant price); otherwise fall back to the vehicle's base price.
+    if raw_price is not None and raw_price.strip():
+        price_val = raw_price.strip()
+    elif v and "price" not in a:
+        price_val = v["price"]
+    else:
+        price_val = ""
     if "calc" in a:
-        v = q("SELECT * FROM vehicles WHERE id=? AND active=1", (a.get("vehicle", type=int),), one=True) \
-            if a.get("vehicle") else None
-        price = v["price"] if v else to_num(a.get("price"))
+        price = to_num(raw_price) if (raw_price is not None and raw_price.strip()) else (v["price"] if v else None)
         down, rate, months = to_num(a.get("down") or 0), to_num(a.get("rate")), to_num(a.get("tenure"), int)
         if price is None or price <= 0:
             errors["price"] = "Choose a vehicle or enter a valid price."
@@ -378,7 +386,7 @@ def emi():
             loan = price - down
             e, interest, total = calc_emi(loan, rate, months)
             result = dict(loan=loan, emi=e, interest=interest, total=total, months=months)
-    return render_template("emi.html", vehicles=vehicles, a=a, result=result, errors=errors)
+    return render_template("emi.html", vehicles=vehicles, a=a, price_val=price_val, result=result, errors=errors)
 
 
 # ---------------------------------------------------------------- test drive (3.2.6)

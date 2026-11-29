@@ -12,6 +12,9 @@
       <dt class="col-7">Vehicle price</dt><dd class="col-5 price">{{ o.amount|inr }}</dd>
       <dt class="col-7">Booking amount due now</dt><dd class="col-5 price">{{ o.booking_amount|inr }}</dd>
     </dl>
+    <div class="mt-3 pt-3 border-top">
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('emi', vehicle=o.vehicle_id, price=o.amount) }}">Calculate EMI for this vehicle</a>
+    </div>
   </div></div>
   <div class="col-lg-5">
     <form method="post" class="panel" id="payForm">
@@ -55,7 +58,10 @@
     </form>
     <form method="post" action="{{ url_for('cancel_order', oid=o.id) }}" class="mt-3">
       <button class="btn btn-outline-danger w-100">Cancel payment</button>
-      <a class="btn btn-link btn-sm w-100 mt-1" href="{{ url_for('order', oid=o.id) }}">Pay later (view order)</a>
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <a class="btn btn-link btn-sm px-0" href="{{ url_for('order', oid=o.id) }}">Pay later (view order)</a>
+        <a class="btn btn-link btn-sm px-0" href="{{ url_for('emi', vehicle=o.vehicle_id, price=o.amount) }}">Calculate EMI for this vehicle</a>
+      </div>
     </form>
   </div>
 </div>
