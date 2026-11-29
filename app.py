@@ -238,33 +238,34 @@ def register():
     if request.method == "POST":
         f = {k: request.form.get(k, "").strip() for k in ("name", "email", "mobile")}
         pw = request.form.get("password", "")
-        err = []
+        errors = {}
         if not f["name"]:
-            err.append("Enter your name.")
+            errors["name"] = "Enter your name."
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", f["email"]):
-            err.append("Enter a valid email address.")
+            errors["email"] = "Enter a valid email address."
         if not re.fullmatch(r"[6-9]\d{9}", f["mobile"]):
-            err.append("Enter a valid 10-digit mobile number.")
+            errors["mobile"] = "Enter a valid 10-digit mobile number."
         if not valid_password(pw):
-            err.append("Password is weak: use at least 8 characters with letters and numbers.")
-        if not err and q("SELECT 1 FROM users WHERE email=? OR mobile=?", (f["email"].lower(), f["mobile"]), one=True):
-            err.append("This email or mobile number is already registered.")
-        if err:
-            for e in err:
+            errors["password"] = "Password is weak: use at least 8 characters with letters and numbers."
+        if not errors and q("SELECT 1 FROM users WHERE email=? OR mobile=?", (f["email"].lower(), f["mobile"]), one=True):
+            errors["email"] = "This email or mobile number is already registered."
+        if errors:
+            for e in errors.values():
                 flash(e, "error")
-            return render_template("register.html", f=f), 400
+            return render_template("register.html", f=f, errors=errors), 400
         uid = run("INSERT INTO users(name,email,mobile,password_hash) VALUES(?,?,?,?)",
                   (f["name"], f["email"].lower(), f["mobile"], generate_password_hash(pw)))
         notify(uid, "Welcome to OVSS. Your account is ready.")
         flash("Registration complete. Please log in.", "success")
         return redirect(url_for("login"))
-    return render_template("register.html", f={})
+    return render_template("register.html", f={}, errors={})
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        ident = request.form.get("email", "").strip().lower()
+        raw_ident = request.form.get("email", "").strip()
+        ident = raw_ident.lower()
         u = q("SELECT * FROM users WHERE email=? OR mobile=?", (ident, ident), one=True)
         if u and not u["active"]:
             flash("This account is blocked. Contact the dealership.", "error")
@@ -277,8 +278,8 @@ def login():
             return redirect(nxt)
         else:
             flash("Invalid email/mobile or password.", "error")
-        return render_template("login.html"), 401
-    return render_template("login.html")
+        return render_template("login.html", f={"email": raw_ident}), 401
+    return render_template("login.html", f={})
 
 
 @app.route("/logout")
@@ -302,11 +303,19 @@ def index():
             sql += f" AND {col}=?"
             args.append(val)
     lo, hi = to_num(request.args.get("min_price")), to_num(request.args.get("max_price"))
-    if (request.args.get("min_price") and lo is None) or (request.args.get("max_price") and hi is None):
+    errors = {}
+    if request.args.get("min_price") and lo is None:
+        errors["min_price"] = "Enter prices as numbers."
+    if request.args.get("max_price") and hi is None:
+        errors["max_price"] = "Enter prices as numbers."
+    if errors:
         flash("Enter prices as numbers.", "error")
         lo = hi = None
     elif lo is not None and hi is not None and lo > hi:
-        flash("Invalid price range: the minimum is higher than the maximum.", "error")
+        msg = "Invalid price range: the minimum is higher than the maximum."
+        errors["min_price"] = msg
+        errors["max_price"] = msg
+        flash(msg, "error")
         lo = hi = None
     if lo is not None:
         sql += " AND price>=?"
@@ -318,7 +327,7 @@ def index():
     vehicles = q(sql + " ORDER BY " + order, args)
     opts = {c: [r[0] for r in q(f"SELECT DISTINCT {c} FROM vehicles WHERE active=1 ORDER BY 1")]
             for c in ("type", "fuel", "transmission")}
-    return render_template("index.html", vehicles=vehicles, opts=opts, a=request.args)
+    return render_template("index.html", vehicles=vehicles, opts=opts, a=request.args, errors=errors)
 
 
 @app.route("/vehicle/<int:vid>")
@@ -346,31 +355,30 @@ def compare():
 @app.route("/emi")
 def emi():
     vehicles = q("SELECT id, brand, model, price FROM vehicles WHERE active=1 ORDER BY brand, model")
-    a, result = request.args, None
+    a, result, errors = request.args, None, {}
     if "calc" in a:
         v = q("SELECT * FROM vehicles WHERE id=? AND active=1", (a.get("vehicle", type=int),), one=True) \
             if a.get("vehicle") else None
         price = v["price"] if v else to_num(a.get("price"))
         down, rate, months = to_num(a.get("down") or 0), to_num(a.get("rate")), to_num(a.get("tenure"), int)
-        err = []
         if price is None or price <= 0:
-            err.append("Choose a vehicle or enter a valid price.")
+            errors["price"] = "Choose a vehicle or enter a valid price."
         if down is None or down < 0:
-            err.append("Enter a valid down payment.")
+            errors["down"] = "Enter a valid down payment."
         elif price and down >= price:
-            err.append("Down payment must be less than the vehicle price.")
+            errors["down"] = "Down payment must be less than the vehicle price."
         if rate is None or rate <= 0 or rate > 30:
-            err.append("Interest rate must be greater than 0 and at most 30% a year.")
+            errors["rate"] = "Interest rate must be greater than 0 and at most 30% a year."
         if months is None or not 6 <= months <= 84:
-            err.append("Tenure must be between 6 and 84 months.")
-        if err:
-            for e in err:
+            errors["tenure"] = "Tenure must be between 6 and 84 months."
+        if errors:
+            for e in errors.values():
                 flash(e, "error")
         else:
             loan = price - down
             e, interest, total = calc_emi(loan, rate, months)
             result = dict(loan=loan, emi=e, interest=interest, total=total, months=months)
-    return render_template("emi.html", vehicles=vehicles, a=a, result=result)
+    return render_template("emi.html", vehicles=vehicles, a=a, result=result, errors=errors)
 
 
 # ---------------------------------------------------------------- test drive (3.2.6)
@@ -383,30 +391,30 @@ def testdrive(vid):
         return redirect(url_for("vehicle", vid=vid))
     if request.method == "POST":
         d, slot, contact = (request.form.get(k, "").strip() for k in ("date", "slot", "contact"))
-        err = []
+        errors = {}
         try:
             when = datetime.strptime(d, "%Y-%m-%d").date()
             if when < date.today():
-                err.append("Choose today or a future date.")
+                errors["date"] = "Choose today or a future date."
         except ValueError:
-            err.append("Choose a valid date.")
+            errors["date"] = "Choose a valid date."
         if slot not in SLOTS:
-            err.append("Choose a time slot.")
+            errors["slot"] = "Choose a time slot."
         if not re.fullmatch(r"[6-9]\d{9}", contact):
-            err.append("Enter a valid 10-digit contact number.")
-        if not err and q("SELECT 1 FROM test_drives WHERE vehicle_id=? AND date=? AND slot=? AND status!='Cancelled'",
-                         (vid, d, slot), one=True):
-            err.append("That slot is already booked. Choose another slot.")
-        if err:
-            for e in err:
+            errors["contact"] = "Enter a valid 10-digit contact number."
+        if not errors and q("SELECT 1 FROM test_drives WHERE vehicle_id=? AND date=? AND slot=? AND status!='Cancelled'",
+                            (vid, d, slot), one=True):
+            errors["slot"] = "That slot is already booked. Choose another slot."
+        if errors:
+            for e in errors.values():
                 flash(e, "error")
-            return render_template("testdrive.html", v=v, slots=SLOTS, f=request.form, today=date.today()), 400
+            return render_template("testdrive.html", v=v, slots=SLOTS, f=request.form, errors=errors, today=date.today()), 400
         tid = run("INSERT INTO test_drives(user_id,vehicle_id,date,slot,contact,created) VALUES(?,?,?,?,?,?)",
                   (g.user["id"], vid, d, slot, contact, now()))
         notify(g.user["id"], f"Test drive {tdid_fmt(tid)} booked for {v['brand']} {v['model']} on {d}, {slot}.")
         flash(f"Test drive booked. Your booking ID is {tdid_fmt(tid)}.", "success")
         return redirect(url_for("my_testdrives"))
-    return render_template("testdrive.html", v=v, slots=SLOTS, f={"contact": g.user["mobile"]}, today=date.today())
+    return render_template("testdrive.html", v=v, slots=SLOTS, f={"contact": g.user["mobile"]}, errors={}, today=date.today())
 
 
 @app.route("/testdrives")
@@ -444,20 +452,25 @@ def book(vid):
     if request.method == "POST":
         f = {k: request.form.get(k, "").strip() for k in ("variant", "colour", "showroom", "name", "mobile", "city")}
         price = dict(variants).get(f["variant"])
-        err = []
+        errors = {}
         if price is None:
-            err.append("Choose an available variant.")
+            errors["variant"] = "Choose an available variant."
         if f["colour"] not in colours:
-            err.append("Choose an available colour.")
+            errors["colour"] = "Choose an available colour."
         if f["showroom"] not in SHOWROOMS:
-            err.append("Choose a showroom.")
-        if not (f["name"] and f["city"] and re.fullmatch(r"[6-9]\d{9}", f["mobile"])):
-            err.append("Fill in your name, city and a valid 10-digit mobile number.")
-        if err:
-            for e in err:
+            errors["showroom"] = "Choose a showroom."
+        contact_msg = "Fill in your name, city and a valid 10-digit mobile number."
+        if not f["name"]:
+            errors["name"] = contact_msg
+        if not re.fullmatch(r"[6-9]\d{9}", f["mobile"]):
+            errors["mobile"] = contact_msg
+        if not f["city"]:
+            errors["city"] = contact_msg
+        if errors:
+            for e in dict.fromkeys(errors.values()):
                 flash(e, "error")
             return render_template("book.html", v=v, variants=variants, colours=colours,
-                                   showrooms=SHOWROOMS, f=f), 400
+                                   showrooms=SHOWROOMS, f=f, errors=errors), 400
         booking = int(round(price * BOOKING_RATE, -2))
         oid = run("INSERT INTO orders(user_id,vehicle_id,variant,colour,showroom,cust_name,cust_mobile,cust_city,"
                   "amount,booking_amount,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -467,7 +480,7 @@ def book(vid):
                              f"Pay the booking amount of {inr(booking)} to confirm.")
         return redirect(url_for("pay", oid=oid))
     return render_template("book.html", v=v, variants=variants, colours=colours, showrooms=SHOWROOMS,
-                           f={"name": g.user["name"], "mobile": g.user["mobile"]})
+                           f={"name": g.user["name"], "mobile": g.user["mobile"]}, errors={})
 
 
 # ---------------------------------------------------------------- payment (3.2.8, simulated gateway)
@@ -482,26 +495,30 @@ def pay(oid):
         return redirect(url_for("order", oid=oid))
     if request.method == "POST":
         method, f = request.form.get("method", ""), request.form
-        detail, err = "", None
+        detail, errors = "", {}
         if method == "UPI":
             upi = f.get("upi", "").strip()
             detail = upi
             if not re.fullmatch(r"[\w.\-]{2,}@[A-Za-z]{2,}", upi):
-                err = "Enter a valid UPI ID, for example name@bank."
+                errors["upi"] = "Enter a valid UPI ID, for example name@bank."
         elif method == "Card":
             num = re.sub(r"\s", "", f.get("card", ""))
-            if not (num.isdigit() and len(num) == 16 and re.fullmatch(r"\d{3}", f.get("cvv", ""))):
-                err = "Enter a 16-digit card number and a 3-digit CVV."
+            card_msg = "Enter a 16-digit card number and a 3-digit CVV."
+            if not (num.isdigit() and len(num) == 16):
+                errors["card"] = card_msg
+            if not re.fullmatch(r"\d{3}", f.get("cvv", "")):
+                errors["cvv"] = card_msg
             detail = "Card ending " + num[-4:]
         elif method == "Net banking":
             detail = f.get("bank", "")
             if detail not in BANKS:
-                err = "Choose a bank."
+                errors["bank"] = "Choose a bank."
         else:
-            err = "Choose a payment method."
-        if err:
-            flash(err, "error")
-            return render_template("pay.html", o=o, banks=BANKS, method=method), 400
+            errors["method"] = "Choose a payment method."
+        if errors:
+            for e in dict.fromkeys(errors.values()):
+                flash(e, "error")
+            return render_template("pay.html", o=o, banks=BANKS, method=method, f=f, errors=errors), 400
         stock = q("SELECT stock FROM vehicles WHERE id=?", (o["vehicle_id"],), one=True)["stock"]
         status, reason = "Success", ""
         if stock <= 0:
@@ -522,8 +539,8 @@ def pay(oid):
             return redirect(url_for("order", oid=oid))
         notify(g.user["id"], f"Payment for order {oid_fmt(oid)} failed: {reason}. You can try again.")
         flash(f"Payment failed: {reason}. You were not charged. Try again.", "error")
-        return render_template("pay.html", o=o, banks=BANKS, method=method), 402
-    return render_template("pay.html", o=o, banks=BANKS, method="UPI")
+        return render_template("pay.html", o=o, banks=BANKS, method=method, f=f, errors={}), 402
+    return render_template("pay.html", o=o, banks=BANKS, method="UPI", f={}, errors={})
 
 
 # ---------------------------------------------------------------- orders & invoice (3.2.9)
@@ -590,19 +607,23 @@ def read_vehicle_form(vid=None):
                                             "power", "color", "variants", "colours", "description")}
     price, stock, seats = to_num(f.get("price"), int), to_num(f.get("stock"), int), to_num(f.get("seats"), int)
     d.update(price=price, stock=stock, seats=seats, active=1 if f.get("active") else 0)
-    err = []
-    if not all(d[k] for k in ("brand", "model", "type", "fuel", "transmission")):
-        err.append("Brand, model, type, fuel and transmission are required.")
+    raw = {**d, "price": f.get("price", "").strip(), "stock": f.get("stock", "").strip(),
+           "seats": f.get("seats", "").strip()}
+    errors = {}
+    req_msg = "Brand, model, type, fuel and transmission are required."
+    for k in ("brand", "model", "type", "fuel", "transmission"):
+        if not d[k]:
+            errors[k] = req_msg
     if price is None or price <= 0:
-        err.append("Enter a valid price greater than 0.")
+        errors["price"] = "Enter a valid price greater than 0."
     if stock is None or stock < 0:
-        err.append("Enter a valid stock quantity (0 or more).")
+        errors["stock"] = "Enter a valid stock quantity (0 or more)."
     if seats is not None and seats <= 0:
-        err.append("Seats must be positive.")
-    if not err and q("SELECT 1 FROM vehicles WHERE lower(brand)=? AND lower(model)=? AND id!=?",
-                     (d["brand"].lower(), d["model"].lower(), vid or 0), one=True):
-        err.append("This vehicle is already in the catalogue.")
-    return d, err
+        errors["seats"] = "Seats must be positive."
+    if not errors and q("SELECT 1 FROM vehicles WHERE lower(brand)=? AND lower(model)=? AND id!=?",
+                        (d["brand"].lower(), d["model"].lower(), vid or 0), one=True):
+        errors["model"] = "This vehicle is already in the catalogue."
+    return d, raw, errors
 
 
 COLS = ("brand", "model", "type", "fuel", "transmission", "price", "mileage", "engine", "power", "seats",
@@ -613,33 +634,34 @@ COLS = ("brand", "model", "type", "fuel", "transmission", "price", "mileage", "e
 @admin_required
 def admin_vehicle_new():
     if request.method == "POST":
-        d, err = read_vehicle_form()
-        if err:
-            for e in err:
+        d, raw, errors = read_vehicle_form()
+        if errors:
+            for e in dict.fromkeys(errors.values()):
                 flash(e, "error")
-            return render_template("admin_vehicle_form.html", v=d, new=True), 400
+            return render_template("admin_vehicle_form.html", v=raw, errors=errors, new=True), 400
         run(f"INSERT INTO vehicles({','.join(COLS)}) VALUES({','.join('?' * len(COLS))})", [d[c] for c in COLS])
         flash("Vehicle added to the catalogue.", "success")
         return redirect(url_for("admin_vehicles"))
     return render_template("admin_vehicle_form.html", v={"color": "#888888", "active": 1, "stock": 1,
                                                           "variants": "Base,Mid,Top",
-                                                          "colours": "Pearl White,Midnight Black"}, new=True)
+                                                          "colours": "Pearl White,Midnight Black"},
+                           errors={}, new=True)
 
 
 @app.route("/admin/vehicles/<int:vid>/edit", methods=["GET", "POST"])
 @admin_required
 def admin_vehicle_edit(vid):
-    v = get_vehicle(vid, active_only=False)
+    v = dict(get_vehicle(vid, active_only=False))
     if request.method == "POST":
-        d, err = read_vehicle_form(vid)
-        if err:
-            for e in err:
+        d, raw, errors = read_vehicle_form(vid)
+        if errors:
+            for e in dict.fromkeys(errors.values()):
                 flash(e, "error")
-            return render_template("admin_vehicle_form.html", v=d, new=False, vid=vid), 400
+            return render_template("admin_vehicle_form.html", v=raw, errors=errors, new=False, vid=vid), 400
         run("UPDATE vehicles SET " + ",".join(f"{c}=?" for c in COLS) + " WHERE id=?", [d[c] for c in COLS] + [vid])
         flash("Vehicle updated.", "success")
         return redirect(url_for("admin_vehicles"))
-    return render_template("admin_vehicle_form.html", v=v, new=False, vid=vid)
+    return render_template("admin_vehicle_form.html", v=v, errors={}, new=False, vid=vid)
 
 
 @app.route("/admin/vehicles/<int:vid>/toggle", methods=["POST"])

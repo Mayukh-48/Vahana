@@ -2,15 +2,50 @@
 {% block title %}{{ 'Add' if new else 'Edit' }} vehicle{% endblock %}
 {% block content %}
 <h1 class="h3 mb-3">{{ 'Add vehicle' if new else 'Edit vehicle' }}</h1>
+{% set hints = {
+  'brand': 'Required, e.g. Tata.',
+  'model': 'Required, e.g. Nexon.',
+  'type': 'Required, e.g. Hatchback, Sedan, SUV.',
+  'fuel': 'Required, e.g. Petrol, Diesel, Electric.',
+  'transmission': 'Required, e.g. Manual, Automatic.',
+  'price': 'Base ex-showroom price in whole rupees (> 0).',
+  'stock': 'Units available (0 or more).',
+  'seats': 'Positive number, e.g. 5 or 7.',
+  'mileage': 'e.g. 20 km/l or 465 km range.',
+  'engine': 'e.g. 1197 cc or 40.5 kWh.',
+  'power': 'e.g. 113 bhp.'
+} %}
 <form method="post" class="panel">
   <div class="row g-3">
     {% for name, label in (('brand','Brand'),('model','Model'),('type','Body type'),('fuel','Fuel'),('transmission','Transmission'),('price','Price (₹)'),('stock','Stock (units)'),('seats','Seats'),('mileage','Mileage / range'),('engine','Engine / battery'),('power','Power')) %}
-    <div class="col-md-4"><label class="form-label" for="{{ name }}">{{ label }}</label><input class="form-control" id="{{ name }}" name="{{ name }}" value="{{ v.get(name) if v.get(name) is not none else '' }}"></div>{% endfor %}
-    <div class="col-md-4"><label class="form-label" for="color">Colour shown on cards</label><input class="form-control form-control-color" type="color" id="color" name="color" value="{{ v.get('color') or '#888888' }}"></div>
-    <div class="col-md-6"><label class="form-label" for="variants">Variants (comma separated, cheapest first)</label><input class="form-control" id="variants" name="variants" value="{{ v.get('variants') or '' }}"></div>
-    <div class="col-md-6"><label class="form-label" for="colours">Colours (comma separated)</label><input class="form-control" id="colours" name="colours" value="{{ v.get('colours') or '' }}"></div>
-    <div class="col-12"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="2">{{ v.get('description') or '' }}</textarea></div>
-    <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="active" name="active" {{ 'checked' if v.get('active') }}><label class="form-check-label" for="active">Show in the catalogue</label></div></div>
+    <div class="col-md-4">
+      <label class="form-label" for="{{ name }}">{{ label }}</label>
+      <input class="form-control {{ 'is-invalid' if errors.get(name) }}" id="{{ name }}" name="{{ name }}" value="{{ v.get(name) if v.get(name) is not none else '' }}">
+      {% if errors.get(name) %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+      {% if hints.get(name) %}<div class="form-text">{{ hints[name] }}</div>{% endif %}
+    </div>{% endfor %}
+    <div class="col-md-4">
+      <label class="form-label" for="color">Colour shown on cards</label>
+      <input class="form-control form-control-color" type="color" id="color" name="color" value="{{ v.get('color') or '#888888' }}">
+      <div class="form-text">Used for the vehicle card illustration.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="variants">Variants (comma separated, cheapest first)</label>
+      <input class="form-control" id="variants" name="variants" value="{{ v.get('variants') or '' }}">
+      <div class="form-text">Each step up adds ₹40,000 to the base price.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="colours">Colours (comma separated)</label>
+      <input class="form-control" id="colours" name="colours" value="{{ v.get('colours') or '' }}">
+      <div class="form-text">Options shown on the vehicle booking page.</div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="description">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="2">{{ v.get('description') or '' }}</textarea>
+    </div>
+    <div class="col-12">
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="active" name="active" {{ 'checked' if v.get('active') }}><label class="form-check-label" for="active">Show in the catalogue</label></div>
+    </div>
   </div>
   <button class="btn btn-amber mt-3">{{ 'Add vehicle' if new else 'Save changes' }}</button>
   <a class="btn btn-link mt-3" href="{{ url_for('admin_vehicles') }}">Cancel</a>

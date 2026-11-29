@@ -147,7 +147,46 @@ a:hover { color: var(--teal-dark); }
   outline-offset: 2px;
 }
 
-/* Panels, vehicle cards, and empty states */
+/* Panels, hero, vehicle cards, and empty states */
+.hero {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 2rem 1.5rem;
+}
+@media (min-width: 768px) {
+  .hero { padding: 2.5rem 2.75rem; }
+}
+.hero h1 {
+  color: #FFFFFF;
+  font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+}
+.hero-sub {
+  color: #C7D3D1;
+  max-width: 56ch;
+}
+.hero-chip {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #E6EEEC;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+}
+.hero-chip:hover,
+.hero-chip:focus {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #FFFFFF;
+}
+.hero-chip.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--ink);
+}
 .panel {
   background: var(--card);
   border: 1px solid var(--line);

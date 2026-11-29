@@ -9,18 +9,39 @@
   <div class="col-lg-5">
     <form method="get" class="panel">
       <input type="hidden" name="calc" value="1">
-      <label class="form-label" for="vehicle">Vehicle</label>
-      <select class="form-select mb-3" id="vehicle" name="vehicle">
-        <option value="" data-price="">Enter my own price</option>
-        {% for v in vehicles %}<option value="{{ v.id }}" data-price="{{ v.price }}" {{ 'selected' if a.get('vehicle')|string == v.id|string }}>{{ v.brand }} {{ v.model }} ({{ v.price|inr }})</option>{% endfor %}
-      </select>
-      <label class="form-label" for="price">Vehicle price (₹)</label>
-      <input class="form-control mb-3" id="price" name="price" value="{{ a.get('price','') }}" inputmode="numeric">
-      <label class="form-label" for="down">Down payment (₹)</label>
-      <input class="form-control mb-3" id="down" name="down" value="{{ a.get('down','') }}" inputmode="numeric">
+      <div class="mb-3">
+        <label class="form-label" for="vehicle">Vehicle</label>
+        <select class="form-select" id="vehicle" name="vehicle">
+          <option value="" data-price="">Enter my own price</option>
+          {% for v in vehicles %}<option value="{{ v.id }}" data-price="{{ v.price }}" {{ 'selected' if a.get('vehicle')|string == v.id|string }}>{{ v.brand }} {{ v.model }} ({{ v.price|inr }})</option>{% endfor %}
+        </select>
+        <div class="form-text">Pick a vehicle to fill its base price, or enter your own below.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="price">Vehicle price (₹)</label>
+        <input class="form-control {{ 'is-invalid' if errors.get('price') }}" id="price" name="price" value="{{ a.get('price','') }}" inputmode="numeric">
+        {% if errors.get('price') %}<div class="invalid-feedback">{{ errors['price'] }}</div>{% endif %}
+        <div class="form-text">Ex-showroom price in whole rupees.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="down">Down payment (₹)</label>
+        <input class="form-control {{ 'is-invalid' if errors.get('down') }}" id="down" name="down" value="{{ a.get('down','') }}" inputmode="numeric">
+        {% if errors.get('down') %}<div class="invalid-feedback">{{ errors['down'] }}</div>{% endif %}
+        <div class="form-text">Optional upfront payment; must be less than the price.</div>
+      </div>
       <div class="row g-3 mb-3">
-        <div class="col"><label class="form-label" for="rate">Interest rate (% a year)</label><input class="form-control" id="rate" name="rate" value="{{ a.get('rate','9') }}"></div>
-        <div class="col"><label class="form-label" for="tenure">Tenure (months)</label><input class="form-control" id="tenure" name="tenure" value="{{ a.get('tenure','60') }}"></div>
+        <div class="col">
+          <label class="form-label" for="rate">Interest rate (% a year)</label>
+          <input class="form-control {{ 'is-invalid' if errors.get('rate') }}" id="rate" name="rate" value="{{ a.get('rate','9') }}">
+          {% if errors.get('rate') %}<div class="invalid-feedback">{{ errors['rate'] }}</div>{% endif %}
+          <div class="form-text">Above 0% up to 30%.</div>
+        </div>
+        <div class="col">
+          <label class="form-label" for="tenure">Tenure (months)</label>
+          <input class="form-control {{ 'is-invalid' if errors.get('tenure') }}" id="tenure" name="tenure" value="{{ a.get('tenure','60') }}">
+          {% if errors.get('tenure') %}<div class="invalid-feedback">{{ errors['tenure'] }}</div>{% endif %}
+          <div class="form-text">6 to 84 months.</div>
+        </div>
       </div>
       <button class="btn btn-amber w-100">Calculate EMI</button>
     </form>

@@ -4,10 +4,15 @@
 <div class="row justify-content-center"><div class="col-md-5">
 <h1 class="h3 mb-3">Log in</h1>
 <form method="post" class="panel">
-  <label class="form-label" for="email">Email or mobile number</label>
-  <input class="form-control mb-3" id="email" name="email" required autofocus>
-  <label class="form-label" for="password">Password</label>
-  <input class="form-control mb-3" type="password" id="password" name="password" required>
+  <div class="mb-3">
+    <label class="form-label" for="email">Email or mobile number</label>
+    <input class="form-control" id="email" name="email" value="{{ f.get('email','') }}" required autofocus>
+    <div class="form-text">Enter your registered email or 10-digit mobile number.</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control" type="password" id="password" name="password" required>
+  </div>
   <button class="btn btn-amber w-100">Log in</button>
   <p class="small mt-3 mb-0">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
 </form>

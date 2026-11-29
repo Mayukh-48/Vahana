@@ -6,18 +6,45 @@
 <p class="text-muted">Choose your variant, colour and showroom. You pay a booking amount of 2% of the price online to reserve the vehicle.</p>
 <form method="post" class="panel">
   <div class="row g-3">
-    <div class="col-md-6"><label class="form-label" for="variant">Variant</label>
-      <select class="form-select" id="variant" name="variant" required>
-        {% for n, p in variants %}<option value="{{ n }}" {{ 'selected' if f.get('variant')==n }}>{{ n }} ({{ p|inr }})</option>{% endfor %}</select></div>
-    <div class="col-md-6"><label class="form-label" for="colour">Colour</label>
-      <select class="form-select" id="colour" name="colour" required>
-        {% for c in colours %}<option {{ 'selected' if f.get('colour')==c }}>{{ c }}</option>{% endfor %}</select></div>
-    <div class="col-12"><label class="form-label" for="showroom">Showroom</label>
-      <select class="form-select" id="showroom" name="showroom" required>
-        {% for s in showrooms %}<option {{ 'selected' if f.get('showroom')==s }}>{{ s }}</option>{% endfor %}</select></div>
-    <div class="col-md-6"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" value="{{ f.get('name','') }}" required></div>
-    <div class="col-md-3"><label class="form-label" for="mobile">Mobile</label><input class="form-control" id="mobile" name="mobile" value="{{ f.get('mobile','') }}" maxlength="10" required></div>
-    <div class="col-md-3"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" value="{{ f.get('city','') }}" required></div>
+    <div class="col-md-6">
+      <label class="form-label" for="variant">Variant</label>
+      <select class="form-select {{ 'is-invalid' if errors.get('variant') }}" id="variant" name="variant" required>
+        {% for n, p in variants %}<option value="{{ n }}" {{ 'selected' if f.get('variant')==n }}>{{ n }} ({{ p|inr }})</option>{% endfor %}
+      </select>
+      {% if errors.get('variant') %}<div class="invalid-feedback">{{ errors['variant'] }}</div>{% endif %}
+      <div class="form-text">Ex-showroom price varies by variant.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="colour">Colour</label>
+      <select class="form-select {{ 'is-invalid' if errors.get('colour') }}" id="colour" name="colour" required>
+        {% for c in colours %}<option {{ 'selected' if f.get('colour')==c }}>{{ c }}</option>{% endfor %}
+      </select>
+      {% if errors.get('colour') %}<div class="invalid-feedback">{{ errors['colour'] }}</div>{% endif %}
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="showroom">Showroom</label>
+      <select class="form-select {{ 'is-invalid' if errors.get('showroom') }}" id="showroom" name="showroom" required>
+        {% for s in showrooms %}<option {{ 'selected' if f.get('showroom')==s }}>{{ s }}</option>{% endfor %}
+      </select>
+      {% if errors.get('showroom') %}<div class="invalid-feedback">{{ errors['showroom'] }}</div>{% endif %}
+      <div class="form-text">Where you will complete paperwork and take delivery.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="name">Full name</label>
+      <input class="form-control {{ 'is-invalid' if errors.get('name') }}" id="name" name="name" value="{{ f.get('name','') }}" required>
+      {% if errors.get('name') %}<div class="invalid-feedback">{{ errors['name'] }}</div>{% endif %}
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="mobile">Mobile</label>
+      <input class="form-control {{ 'is-invalid' if errors.get('mobile') }}" id="mobile" name="mobile" value="{{ f.get('mobile','') }}" inputmode="numeric" maxlength="10" required>
+      {% if errors.get('mobile') %}<div class="invalid-feedback">{{ errors['mobile'] }}</div>{% endif %}
+      <div class="form-text">10 digits, 6–9 start.</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="city">City</label>
+      <input class="form-control {{ 'is-invalid' if errors.get('city') }}" id="city" name="city" value="{{ f.get('city','') }}" required>
+      {% if errors.get('city') %}<div class="invalid-feedback">{{ errors['city'] }}</div>{% endif %}
+    </div>
   </div>
   <button class="btn btn-amber mt-4">Place booking order</button>
   <a class="btn btn-link mt-4" href="{{ url_for('vehicle', vid=v.id) }}">Cancel</a>

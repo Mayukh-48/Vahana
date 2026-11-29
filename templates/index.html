@@ -2,21 +2,37 @@
 {% from 'macros.html' import vehicle_card %}
 {% block title %}Vehicles{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <h1 class="h3 mb-1">Find your next vehicle</h1>
-  <p class="text-muted mb-0">Search, filter, compare up to {{ MAX_COMPARE }} models side by side, then book a test drive or the vehicle itself.</p>
-</div>
+<section class="hero mb-4">
+  <h1 class="mb-2">Find your next vehicle</h1>
+  <p class="hero-sub mb-4">Search our showroom catalogue, compare models side by side, and book a test drive or reserve online.</p>
+  <form class="row g-2 align-items-center mb-3" method="get" action="{{ url_for('index') }}">
+    <div class="col-sm-9 col-md-7 col-lg-6">
+      <label class="visually-hidden" for="q">Search brand or model</label>
+      <input id="q" class="form-control form-control-lg" name="q" value="{{ a.get('q','') }}" placeholder="Search by brand or model (e.g. Swift, Nexon, City)">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-amber btn-lg px-4">Search</button>
+    </div>
+  </form>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="small me-1" style="color:#9FB1AE">Quick browse:</span>
+    <a class="hero-chip {{ 'active' if a.get('type')=='Hatchback' }}" href="{{ url_for('index', type='Hatchback') }}">Hatchback</a>
+    <a class="hero-chip {{ 'active' if a.get('type')=='Sedan' }}" href="{{ url_for('index', type='Sedan') }}">Sedan</a>
+    <a class="hero-chip {{ 'active' if a.get('type')=='SUV' }}" href="{{ url_for('index', type='SUV') }}">SUV</a>
+    <a class="hero-chip {{ 'active' if a.get('fuel')=='Electric' }}" href="{{ url_for('index', fuel='Electric') }}">EV</a>
+  </div>
+</section>
 
 <form class="filters panel mb-4" method="get" action="{{ url_for('index') }}">
+  {% if a.get('q') %}<input type="hidden" name="q" value="{{ a.get('q') }}">{% endif %}
   <div class="row g-3 align-items-end">
-    <div class="col-md-4 col-lg-3"><label class="form-label" for="q">Search</label><input id="q" class="form-control" name="q" value="{{ a.get('q','') }}" placeholder="Brand or model"></div>
     {% for col, label in (('type','Type'),('fuel','Fuel'),('transmission','Transmission')) %}
     <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="{{ col }}">{{ label }}</label>
       <select id="{{ col }}" class="form-select" name="{{ col }}"><option value="">Any</option>
         {% for o in opts[col] %}<option {{ 'selected' if a.get(col)==o }}>{{ o }}</option>{% endfor %}</select></div>
     {% endfor %}
-    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="min_price">Min price (₹)</label><input id="min_price" class="form-control" name="min_price" value="{{ a.get('min_price','') }}" inputmode="numeric" placeholder="e.g. 600000"></div>
-    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="max_price">Max price (₹)</label><input id="max_price" class="form-control" name="max_price" value="{{ a.get('max_price','') }}" inputmode="numeric" placeholder="e.g. 2000000"></div>
+    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="min_price">Min price (₹)</label><input id="min_price" class="form-control {{ 'is-invalid' if errors.get('min_price') }}" name="min_price" value="{{ a.get('min_price','') }}" inputmode="numeric" placeholder="e.g. 600000">{% if errors.get('min_price') %}<div class="invalid-feedback">{{ errors['min_price'] }}</div>{% endif %}</div>
+    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="max_price">Max price (₹)</label><input id="max_price" class="form-control {{ 'is-invalid' if errors.get('max_price') }}" name="max_price" value="{{ a.get('max_price','') }}" inputmode="numeric" placeholder="e.g. 2000000">{% if errors.get('max_price') %}<div class="invalid-feedback">{{ errors['max_price'] }}</div>{% endif %}</div>
     <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="sort">Sort by</label>
       <select id="sort" class="form-select" name="sort">
         <option value="">Name</option>

@@ -5,15 +5,27 @@
 <h1 class="h3 mb-1">Book a test drive</h1>
 <p class="text-muted">{{ v.brand }} {{ v.model }}</p>
 <form method="post" class="panel">
-  <label class="form-label" for="date">Preferred date</label>
-  <input class="form-control mb-3" type="date" id="date" name="date" min="{{ today.isoformat() }}" value="{{ f.get('date','') }}" required>
-  <label class="form-label" for="slot">Time slot</label>
-  <select class="form-select mb-3" id="slot" name="slot" required>
-    <option value="">Choose a slot</option>
-    {% for s in slots %}<option {{ 'selected' if f.get('slot')==s }}>{{ s }}</option>{% endfor %}
-  </select>
-  <label class="form-label" for="contact">Contact number</label>
-  <input class="form-control mb-3" id="contact" name="contact" value="{{ f.get('contact','') }}" inputmode="numeric" maxlength="10" required>
+  <div class="mb-3">
+    <label class="form-label" for="date">Preferred date</label>
+    <input class="form-control {{ 'is-invalid' if errors.get('date') }}" type="date" id="date" name="date" min="{{ today.isoformat() }}" value="{{ f.get('date','') }}" required>
+    {% if errors.get('date') %}<div class="invalid-feedback">{{ errors['date'] }}</div>{% endif %}
+    <div class="form-text">Choose today or an upcoming date.</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="slot">Time slot</label>
+    <select class="form-select {{ 'is-invalid' if errors.get('slot') }}" id="slot" name="slot" required>
+      <option value="">Choose a slot</option>
+      {% for s in slots %}<option {{ 'selected' if f.get('slot')==s }}>{{ s }}</option>{% endfor %}
+    </select>
+    {% if errors.get('slot') %}<div class="invalid-feedback">{{ errors['slot'] }}</div>{% endif %}
+    <div class="form-text">Showroom slots run from 10:00 AM to 04:30 PM.</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="contact">Contact number</label>
+    <input class="form-control {{ 'is-invalid' if errors.get('contact') }}" id="contact" name="contact" value="{{ f.get('contact','') }}" inputmode="numeric" maxlength="10" required>
+    {% if errors.get('contact') %}<div class="invalid-feedback">{{ errors['contact'] }}</div>{% endif %}
+    <div class="form-text">10-digit mobile number starting with 6–9.</div>
+  </div>
   <button class="btn btn-amber">Confirm test drive</button>
   <a class="btn btn-link" href="{{ url_for('vehicle', vid=v.id) }}">Cancel</a>
 </form>

@@ -22,7 +22,7 @@ Open http://127.0.0.1:5000. The database (`ovss.db`) is created and seeded with 
 | SRS section | Feature | Status |
 | --- | --- | --- |
 | 3.2.1 | Registration and login (hashed passwords, validation, blocked-account check) | Done |
-| 3.2.2 | Vehicle search and filtering (keyword, type, fuel, transmission, price range, sort) | Done |
+| 3.2.2 | Vehicle search and filtering (homepage hero search, quick links, type, fuel, transmission, price range, sort) | Done |
 | 3.2.3 | Vehicle details and availability check | Done |
 | 3.2.4 | Vehicle comparison (2 to 3 vehicles, side by side) | Done |
 | 3.2.5 | EMI calculator (EMI, total interest, total payable) | Done |
@@ -37,9 +37,14 @@ Open http://127.0.0.1:5000. The database (`ovss.db`) is created and seeded with 
 Card ending `0000` is declined (insufficient funds); card ending `9999` fails (gateway failure); any other valid details succeed.
 Stock is reduced by one when a booking payment succeeds.
 
+## UI & homepage notes
+- **Homepage hero:** Includes the headline, search bar (`?q=`), and quick links for `Hatchback`, `Sedan`, `SUV` (`?type=...`), and `EV` (`?fuel=Electric`) backed by the existing `/` query logic.
+- **Visual design:** Uses the dark ink (`#1B2A2F`), teal (`#0E7C6B`), and amber (`#F2A900`) theme with `Sora` headings, `Manrope` body text, consistent `.panel`/`.vcard` spacing, and sticky-footer layout.
+- **Form feedback:** Auth, catalogue filter, EMI, test drive, booking, payment, and admin vehicle forms show short hints under fields, inline validation errors (`.is-invalid` / `.invalid-feedback`) next to invalid fields, and keep typed values on validation failure (excluding passwords and card CVV).
+
 ## Project layout
 ```
 app.py            routes, validation, database setup and seed data
 templates/        Jinja2 pages (customer pages and admin pages)
-static/style.css  styling
+static/style.css  styling and visual design tokens
 ```
