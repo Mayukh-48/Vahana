@@ -26,6 +26,16 @@
 <span class="badge {{ {'Placed':'text-bg-secondary','Confirmed':'text-bg-primary','Ready for delivery':'text-bg-info','Delivered':'text-bg-success','Scheduled':'text-bg-secondary','Completed':'text-bg-success','Cancelled':'text-bg-danger','Paid':'text-bg-success','Unpaid':'text-bg-warning'}.get(s,'text-bg-light') }}">{{ s }}</span>
 {% endmacro %}
 
+{% macro booking_steps(step) %}
+<ol class="booking-steps mb-4" aria-label="Booking progress">
+  {% for label in ('Choose options', 'Pay', 'Confirmed') %}
+  <li class="{{ 'done' if loop.index < step else ('current' if loop.index == step) }}">
+    <span class="step-num">{{ loop.index }}</span> {{ label }}
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
 {% macro vehicle_card(v) %}
 <div class="col"><article class="vcard d-flex flex-column h-100">
   <a href="{{ url_for('vehicle', vid=v.id) }}" class="vtile" aria-label="{{ v.brand }} {{ v.model }}">{{ vehicle_image(v) }}</a>

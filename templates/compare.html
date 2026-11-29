@@ -18,8 +18,8 @@
         <tr><th class="ps-3">{{ label }}</th>{% for v in vs %}<td>{{ v[key] or '-' }}</td>{% endfor %}</tr>{% endfor %}
         <tr><th class="ps-3">Availability</th>{% for v in vs %}<td>{{ stock_badge(v) }}</td>{% endfor %}</tr>
         <tr><th></th>{% for v in vs %}<td class="text-center py-3">
-          <a class="btn btn-sm btn-amber {{ 'disabled' if v.stock<=0 }}" href="{{ url_for('book', vid=v.id) }}">Book</a>
-          <a class="btn btn-sm btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">EMI</a></td>{% endfor %}</tr>
+          <a class="btn btn-sm btn-amber {{ 'disabled' if v.stock<=0 }}" href="{{ url_for('book', vid=v.id) }}">Book vehicle</a>
+          <a class="btn btn-sm btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a></td>{% endfor %}</tr>
       </tbody>
     </table>
   </div>

@@ -62,8 +62,8 @@ SEED = [
  ("Kia", "Seltos", "SUV", "Diesel", "Automatic", 1650000, "20 km/l", "1493 cc", "114 bhp", 5, "#A04000", 3, "/static/images/seltos.jpg"),
  ("Skoda", "Slavia", "Sedan", "Petrol", "Automatic", 1700000, "18.7 km/l", "1498 cc", "148 bhp", 5, "#7D3C98", 0, "/static/images/slavia.jpg"),
  ("Mahindra", "XUV700", "SUV", "Diesel", "Automatic", 2000000, "16 km/l", "2184 cc", "182 bhp", 7, "#2C3E50", 2, "/static/images/xuv700.jpg"),
- ("Toyota", "Innova Hycross", "MUV", "Hybrid", "Automatic", 2000000, "23 km/l", "1987 cc", "183 bhp", 7, "#D5D8DC", 3, ""),
- ("MG", "ZS EV", "SUV", "Electric", "Automatic", 1800000, "461 km range", "50.3 kWh", "174 bhp", 5, "#117A65", 1, ""),
+ ("Toyota", "Innova Hycross", "MUV", "Hybrid", "Automatic", 2000000, "23 km/l", "1987 cc", "183 bhp", 7, "#D5D8DC", 3, "/static/images/innova-hycross.jpg"),
+ ("MG", "ZS EV", "SUV", "Electric", "Automatic", 1800000, "461 km range", "50.3 kWh", "174 bhp", 5, "#117A65", 1, "/static/images/zs-ev.jpg"),
 ]
 
 
@@ -449,6 +449,7 @@ def book(vid):
         flash("Sorry, this vehicle is out of stock.", "error")
         return redirect(url_for("vehicle", vid=vid))
     variants, colours = variant_options(v), colour_options(v)
+    bookings = {n: int(round(p * BOOKING_RATE, -2)) for n, p in variants}
     if request.method == "POST":
         f = {k: request.form.get(k, "").strip() for k in ("variant", "colour", "showroom", "name", "mobile", "city")}
         price = dict(variants).get(f["variant"])
@@ -469,9 +470,9 @@ def book(vid):
         if errors:
             for e in dict.fromkeys(errors.values()):
                 flash(e, "error")
-            return render_template("book.html", v=v, variants=variants, colours=colours,
+            return render_template("book.html", v=v, variants=variants, bookings=bookings, colours=colours,
                                    showrooms=SHOWROOMS, f=f, errors=errors), 400
-        booking = int(round(price * BOOKING_RATE, -2))
+        booking = bookings[f["variant"]]
         oid = run("INSERT INTO orders(user_id,vehicle_id,variant,colour,showroom,cust_name,cust_mobile,cust_city,"
                   "amount,booking_amount,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                   (g.user["id"], vid, f["variant"], f["colour"], f["showroom"], f["name"], f["mobile"], f["city"],
@@ -479,7 +480,7 @@ def book(vid):
         notify(g.user["id"], f"Order {oid_fmt(oid)} placed for {v['brand']} {v['model']}. "
                              f"Pay the booking amount of {inr(booking)} to confirm.")
         return redirect(url_for("pay", oid=oid))
-    return render_template("book.html", v=v, variants=variants, colours=colours, showrooms=SHOWROOMS,
+    return render_template("book.html", v=v, variants=variants, bookings=bookings, colours=colours, showrooms=SHOWROOMS,
                            f={"name": g.user["name"], "mobile": g.user["mobile"]}, errors={})
 
 
@@ -490,6 +491,9 @@ def pay(oid):
     o = own_order(oid)
     if o["user_id"] != g.user["id"]:
         abort(403)
+    if o["status"] == "Cancelled":
+        flash("This order has been cancelled.", "error")
+        return redirect(url_for("order", oid=oid))
     if o["payment_status"] == "Paid":
         flash("This order is already paid.", "error")
         return redirect(url_for("order", oid=oid))
@@ -569,6 +573,22 @@ def invoice(oid):
         flash("Invoice not yet generated. It is available after the booking payment.", "error")
         return redirect(url_for("order", oid=oid))
     return render_template("invoice.html", o=o, p=p)
+
+
+@app.route("/orders/<int:oid>/cancel", methods=["POST"])
+@login_required
+def cancel_order(oid):
+    o = own_order(oid)
+    if o["user_id"] != g.user["id"]:
+        abort(403)
+    if o["payment_status"] == "Paid":
+        flash("Paid orders cannot be cancelled online. Contact the dealership.", "error")
+        return redirect(url_for("order", oid=oid))
+    if o["status"] != "Cancelled":
+        run("UPDATE orders SET status='Cancelled' WHERE id=?", (oid,))
+        notify(g.user["id"], f"Payment cancelled for order {oid_fmt(oid)}. Your booking has been cancelled.")
+        flash(f"Payment cancelled. Order {oid_fmt(oid)} has been cancelled.", "success")
+    return redirect(url_for("orders"))
 
 
 # ---------------------------------------------------------------- notifications (3.2.11)
@@ -683,6 +703,8 @@ def admin_orders():
         status = request.form.get("status")
         if o is None or status not in STATUSES:
             flash("Invalid order or status.", "error")
+        elif o["status"] == "Cancelled":
+            flash("Cancelled orders cannot be updated.", "error")
         elif o["payment_status"] != "Paid" and status != "Placed":
             flash("Payment is pending, so this order cannot move past 'Placed'.", "error")
         else:
