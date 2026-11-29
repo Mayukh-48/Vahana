@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}OVSS{% endblock %} - Online Vehicle Sales System</title>
+<meta name="description" content="Vahana - Online Vehicle Sales System. Compare. Calculate. Drive.">
+<title>{% block title %}Vahana{% endblock %} - Vahana</title>
 <script>
 (function () {
   var saved = localStorage.getItem('ovss-theme');
@@ -20,7 +21,7 @@
 <body class="d-flex flex-column min-vh-100">
 <nav class="navbar navbar-expand-lg topbar py-2">
   <div class="container">
-    <a class="navbar-brand" href="{{ url_for('index') }}">OVSS</a>
+    <a class="navbar-brand" href="{{ url_for('index') }}">Vahana</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto gap-lg-1">
@@ -64,7 +65,7 @@
   {% block content %}{% endblock %}
 </main>
 <footer class="site-footer mt-auto py-3 small text-muted">
-  <div class="container">OVSS is an academic prototype. Payment and email/SMS are simulated; prices are indicative.</div>
+  <div class="container">Vahana &mdash; Compare. Calculate. Drive. Academic prototype; payment and email/SMS are simulated and prices are indicative.</div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
