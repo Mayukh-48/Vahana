@@ -255,7 +255,7 @@ def register():
             return render_template("register.html", f=f, errors=errors), 400
         uid = run("INSERT INTO users(name,email,mobile,password_hash) VALUES(?,?,?,?)",
                   (f["name"], f["email"].lower(), f["mobile"], generate_password_hash(pw)))
-        notify(uid, "Welcome to OVSS. Your account is ready.")
+        notify(uid, "Welcome to Vahana. Your account is ready.")
         flash("Registration complete. Please log in.", "success")
         return redirect(url_for("login"))
     return render_template("register.html", f={}, errors={})
