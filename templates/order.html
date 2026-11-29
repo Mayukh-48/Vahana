@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import status_badge %}
+{% from 'macros.html' import status_badge, booking_steps %}
 {% block title %}Order {{ o.id|oid }}{% endblock %}
 {% block content %}
+{{ booking_steps(3 if o.payment_status == 'Paid' else 2) }}
 <h1 class="h3 mb-4">Order {{ o.id|oid }}</h1>
 <div class="row g-4">
   <div class="col-lg-6"><div class="panel h-100">

@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
+{% from 'macros.html' import booking_steps %}
 {% block title %}Pay booking amount{% endblock %}
 {% block content %}
+<div class="row justify-content-center mb-2"><div class="col-lg-10">{{ booking_steps(2) }}</div></div>
 <div class="row g-4 justify-content-center">
   <div class="col-lg-5"><div class="panel">
     <h1 class="h5">Order {{ o.id|oid }}</h1>

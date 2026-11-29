@@ -1,15 +1,20 @@
 {% extends 'base.html' %}
+{% from 'macros.html' import booking_steps %}
 {% block title %}Book {{ v.brand }} {{ v.model }}{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-7">
+{{ booking_steps(1) }}
 <h1 class="h3 mb-1">Book {{ v.brand }} {{ v.model }}</h1>
 <p class="text-muted">Choose your variant, colour and showroom. You pay a booking amount of 2% of the price online to reserve the vehicle.</p>
+{% set sel_name = f.get('variant') if f.get('variant') in bookings else variants[0][0] %}
+{% set sel_price = dict(variants)[sel_name] %}
+{% set sel_booking = bookings[sel_name] %}
 <form method="post" class="panel">
   <div class="row g-3">
     <div class="col-md-6">
       <label class="form-label" for="variant">Variant</label>
       <select class="form-select {{ 'is-invalid' if errors.get('variant') }}" id="variant" name="variant" required>
-        {% for n, p in variants %}<option value="{{ n }}" {{ 'selected' if f.get('variant')==n }}>{{ n }} ({{ p|inr }})</option>{% endfor %}
+        {% for n, p in variants %}<option value="{{ n }}" data-price="{{ p }}" data-booking="{{ bookings[n] }}" {{ 'selected' if f.get('variant')==n }}>{{ n }} ({{ p|inr }})</option>{% endfor %}
       </select>
       {% if errors.get('variant') %}<div class="invalid-feedback">{{ errors['variant'] }}</div>{% endif %}
       <div class="form-text">Ex-showroom price varies by variant.</div>
@@ -46,8 +51,31 @@
       {% if errors.get('city') %}<div class="invalid-feedback">{{ errors['city'] }}</div>{% endif %}
     </div>
   </div>
+  <div class="mt-4 p-3 rounded border" style="background: var(--surface)">
+    <h2 class="h6 mb-2">Payment summary</h2>
+    <dl class="row gy-1 mb-0 small">
+      <dt class="col-7 text-muted fw-medium">Vehicle price (ex-showroom)</dt><dd class="col-5 text-end price" id="sumPrice">{{ sel_price|inr }}</dd>
+      <dt class="col-7 text-muted fw-medium">Booking amount due now (2%)</dt><dd class="col-5 text-end price" id="sumBooking">{{ sel_booking|inr }}</dd>
+      <dt class="col-7 fw-semibold pt-1 border-top">Balance payable at delivery</dt><dd class="col-5 text-end price pt-1 border-top" id="sumBalance">{{ (sel_price - sel_booking)|inr }}</dd>
+    </dl>
+  </div>
   <button class="btn btn-amber mt-4">Place booking order</button>
   <a class="btn btn-link mt-4" href="{{ url_for('vehicle', vid=v.id) }}">Cancel</a>
 </form>
 </div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const variantSel = document.getElementById('variant');
+function fmtInr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function updateSummary() {
+  const opt = variantSel.selectedOptions[0];
+  const price = Number(opt.dataset.price || 0);
+  const booking = Number(opt.dataset.booking || 0);
+  document.getElementById('sumPrice').textContent = fmtInr(price);
+  document.getElementById('sumBooking').textContent = fmtInr(booking);
+  document.getElementById('sumBalance').textContent = fmtInr(price - booking);
+}
+variantSel.addEventListener('change', updateSummary);
+</script>
 {% endblock %}
