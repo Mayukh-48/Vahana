@@ -12,10 +12,8 @@
       <h1 class="mb-1">{{ v.brand }} {{ v.model }}</h1>
       <p class="text-muted mb-0">{{ v.description or (v.type ~ ' · ' ~ v.fuel ~ ' · ' ~ v.transmission) }}</p>
     </header>
-    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-      <p class="price-display mb-0">{{ v.price|inr }} <span class="fs-6 text-muted fw-normal font-sans">ex-showroom, base variant</span></p>
-      {{ stock_badge(v) }}
-    </div>
+    <div class="mb-2">{{ stock_badge(v) }}</div>
+    <p class="price-strip price-display mb-3"><span>{{ v.price|inr }}</span> <span class="price-note">ex-showroom, base variant</span></p>
     <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-top border-bottom mb-4">
       {% if v.stock > 0 %}
       <a class="btn btn-amber px-4" href="{{ url_for('book', vid=v.id) }}">Book this vehicle</a>
