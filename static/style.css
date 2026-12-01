@@ -491,11 +491,42 @@ a:hover {
   }
 }
 .hero-feature-media {
+  position: relative;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-card);
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--vtile-bg);
+}
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(18px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.hero-slide.is-active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  z-index: 2;
+}
+.hero-slide.is-leaving-left {
+  opacity: 0;
+  transform: translateX(-18px);
+  z-index: 1;
+}
+.hero-slide.is-leaving-right {
+  opacity: 0;
+  transform: translateX(18px);
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 .hero-feature-img {
   width: 100%;
@@ -505,6 +536,23 @@ a:hover {
 }
 .hero-feature-plate {
   white-space: normal;
+}
+.hero-nav-btn {
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+}
+.hero-nav-btn:hover {
+  background: var(--ink);
+  color: var(--bg);
 }
 .step-strip {
   border-top: 1px solid var(--line);

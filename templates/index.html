@@ -90,13 +90,29 @@
   {% if featured %}
   <div class="col-12 col-lg-5">
     <figure class="hero-feature mb-0">
-      <a href="{{ url_for('vehicle', vid=featured.id) }}" class="d-block hero-feature-media" aria-label="{{ featured.brand }} {{ featured.model }}">
-        {% set fsrc = featured.image if featured.image.startswith(('http://', 'https://', '/')) else '/' + featured.image %}
-        <img src="{{ fsrc }}" alt="{{ featured.brand }} {{ featured.model }}" class="hero-feature-img">
-      </a>
+      <div class="hero-feature-media" id="heroStage">
+        {% for fv in featured_list %}
+        {% set fsrc = fv.image if fv.image.startswith(('http://', 'https://', '/')) else '/' + fv.image %}
+        <a href="{{ url_for('vehicle', vid=fv.id) }}" class="hero-slide {{ 'is-active' if loop.first }}" data-plate="{{ fv.brand }} {{ fv.model }}, From {{ fv.price|inr }}" aria-label="{{ fv.brand }} {{ fv.model }}" {{ '' if loop.first else 'tabindex="-1" aria-hidden="true"' }}>
+          <img src="{{ fsrc }}" alt="{{ fv.brand }} {{ fv.model }}" class="hero-feature-img">
+        </a>
+        {% endfor %}
+      </div>
       <figcaption class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-        <span class="plate hero-feature-plate">{{ featured.brand }} {{ featured.model }} &middot; From {{ featured.price|inr }}</span>
-        <a href="{{ url_for('vehicle', vid=featured.id) }}" class="small fw-semibold">View details</a>
+        <div class="me-auto" aria-live="polite">
+          <span class="plate hero-feature-plate" id="heroFeaturePlate">{{ featured.brand }} {{ featured.model }}, From {{ featured.price|inr }}</span>
+        </div>
+        <div class="d-inline-flex align-items-center gap-2 flex-shrink-0">
+          {% if featured_list|length > 1 %}
+          <button type="button" class="hero-nav-btn" id="heroPrev" aria-label="Previous vehicle">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="hero-nav-btn" id="heroNext" aria-label="Next vehicle">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          {% endif %}
+          <a href="{{ url_for('vehicle', vid=featured.id) }}" id="heroFeatureLink" class="small fw-semibold text-nowrap ms-1">View details</a>
+        </div>
       </figcaption>
     </figure>
   </div>
@@ -164,6 +180,53 @@ if(fToggle && fPanel){
   if(fClose) fClose.addEventListener('click', ()=> setFilters(false, true));
   if(fBack) fBack.addEventListener('click', ()=> setFilters(false, true));
   document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && fPanel.classList.contains('is-open')) setFilters(false, true); });
+}
+
+const hStage=document.getElementById('heroStage'), hSlides=hStage ? [...hStage.querySelectorAll('.hero-slide')] : [];
+const hPrev=document.getElementById('heroPrev'), hNext=document.getElementById('heroNext');
+const hPlate=document.getElementById('heroFeaturePlate'), hLink=document.getElementById('heroFeatureLink');
+if(hSlides.length > 1){
+  let hIdx=0, hTimer=null, swipeX=null;
+  const reducedMotion=()=>window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function goSlide(dir){
+    const prev=hSlides[hIdx];
+    hIdx=(hIdx + dir + hSlides.length) % hSlides.length;
+    const next=hSlides[hIdx];
+    clearTimeout(hTimer);
+    hSlides.forEach(s=>s.classList.remove('is-leaving-left','is-leaving-right'));
+    if(!reducedMotion()){
+      next.style.transition='none';
+      next.style.opacity='0';
+      next.style.transform=dir > 0 ? 'translateX(18px)' : 'translateX(-18px)';
+      void next.offsetWidth;
+      next.style.transition='';
+      next.style.opacity='';
+      next.style.transform='';
+      prev.classList.add(dir > 0 ? 'is-leaving-left' : 'is-leaving-right');
+      hTimer=setTimeout(()=>prev.classList.remove('is-leaving-left','is-leaving-right'), 380);
+    }
+    prev.classList.remove('is-active');
+    prev.setAttribute('aria-hidden','true');
+    prev.tabIndex=-1;
+    next.classList.add('is-active');
+    next.removeAttribute('aria-hidden');
+    next.tabIndex=0;
+    if(hPlate) hPlate.textContent=next.dataset.plate || '';
+    if(hLink) hLink.href=next.href;
+  }
+  if(hPrev) hPrev.addEventListener('click', ()=>goSlide(-1));
+  if(hNext) hNext.addEventListener('click', ()=>goSlide(1));
+  [hPrev, hNext].forEach(b=>b && b.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowLeft'){ e.preventDefault(); goSlide(-1); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); goSlide(1); }
+  }));
+  hStage.addEventListener('touchstart', (e)=>{ if(e.touches.length===1) swipeX=e.touches[0].clientX; }, {passive:true});
+  hStage.addEventListener('touchend', (e)=>{
+    if(swipeX===null || !e.changedTouches.length) return;
+    const dx=e.changedTouches[0].clientX - swipeX;
+    swipeX=null;
+    if(Math.abs(dx) > 40) goSlide(dx < 0 ? 1 : -1);
+  }, {passive:true});
 }
 </script>
 {% endblock %}
