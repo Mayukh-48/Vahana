@@ -38,7 +38,7 @@
       <a class="hero-type-link {{ 'active' if a.get('type')=='Sedan' }}" href="{{ url_for('index', type='Sedan') }}">Sedan</a>
       <a class="hero-type-link {{ 'active' if a.get('type')=='SUV' }}" href="{{ url_for('index', type='SUV') }}">SUV</a>
       <a class="hero-type-link {{ 'active' if a.get('fuel')=='Electric' }}" href="{{ url_for('index', fuel='Electric') }}">EV</a>
-      <button type="button" class="btn btn-sm btn-ink px-3" id="filterToggle" aria-expanded="{{ 'true' if open_filters else 'false' }}" aria-controls="filterPanel">Filters{% if ns.active %} ({{ ns.active|length }}){% endif %}</button>
+      <button type="button" class="btn btn-amber btn-lg px-4" id="filterToggle" aria-expanded="{{ 'true' if open_filters else 'false' }}" aria-controls="filterPanel">Filters{% if ns.active %} ({{ ns.active|length }}){% endif %}</button>
     </nav>
     {% if ns.active %}
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="Active filters">
