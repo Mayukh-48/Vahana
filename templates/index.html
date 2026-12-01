@@ -161,9 +161,14 @@
 {% block scripts %}
 <script>
 const boxes=[...document.querySelectorAll('.cmp')], btn=document.getElementById('cmpBtn'), lbl=document.getElementById('cmpCount'), MAX={{ MAX_COMPARE }};
-function sync(){if(!btn)return;const n=boxes.filter(b=>b.checked).length;btn.disabled=n<2;lbl.textContent=n+' selected (choose 2 to '+MAX+')';
+const cmpMobile=window.matchMedia ? window.matchMedia('(max-width: 767.98px)') : null;
+const cmpTight=window.matchMedia ? window.matchMedia('(max-width: 359.98px)') : null;
+function sync(){if(!btn)return;const n=boxes.filter(b=>b.checked).length;btn.disabled=n<2;
+ lbl.textContent=cmpTight&&cmpTight.matches ? n+' selected' : (cmpMobile&&cmpMobile.matches ? n+' selected (2 to '+MAX+')' : n+' selected (choose 2 to '+MAX+')');
  boxes.forEach(b=>{if(!b.checked)b.disabled=n>=MAX;});}
 boxes.forEach(b=>b.addEventListener('change',sync));sync();
+if(cmpMobile) cmpMobile.addEventListener('change',sync);
+if(cmpTight) cmpTight.addEventListener('change',sync);
 
 const fToggle=document.getElementById('filterToggle'), fPanel=document.getElementById('filterPanel'), fClose=document.getElementById('filterClose'), fBack=document.getElementById('filterBackdrop');
 function setFilters(open, returnFocus){
@@ -227,6 +232,14 @@ if(hSlides.length > 1){
     swipeX=null;
     if(Math.abs(dx) > 40) goSlide(dx < 0 ? 1 : -1);
   }, {passive:true});
+}
+
+const qInput=document.getElementById('q');
+if(qInput && window.matchMedia){
+  const qMobile=window.matchMedia('(max-width: 767.98px)'), qLongPh=qInput.placeholder;
+  const syncPlaceholder=()=>{ qInput.placeholder = qMobile.matches ? 'Search brand or model' : qLongPh; };
+  syncPlaceholder();
+  qMobile.addEventListener('change', syncPlaceholder);
 }
 </script>
 {% endblock %}

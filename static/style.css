@@ -1423,6 +1423,159 @@ a:hover {
   color: #FFFFFF;
 }
 
+@media (max-width: 767.98px) {
+  .topbar .navbar-toggler {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topbar .navbar-toggler:hover,
+  .topbar .navbar-toggler:active {
+    background: transparent;
+    border: 0;
+  }
+
+  .hero-title {
+    font-size: clamp(3.9rem, 20.5vw, 5.5rem);
+    line-height: 0.94;
+    margin-bottom: 0.65rem !important;
+  }
+
+  .hero-drive::after {
+    bottom: 0.02em;
+    height: 0.13em;
+  }
+
+  .hero-sub {
+    font-size: 0.92rem !important;
+    line-height: 1.5;
+    margin-bottom: 1.15rem !important;
+  }
+
+  .hero-search .d-flex {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.45rem !important;
+  }
+
+  .hero-search .form-control {
+    min-width: 0;
+    height: 42px;
+    min-height: 42px;
+    padding: 0.4rem 0.95rem !important;
+    font-size: 0.95rem;
+  }
+
+  .hero-search .btn {
+    height: 42px;
+    min-height: 42px;
+    padding: 0.4rem 1rem !important;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  nav[aria-label="Browse by body type"] {
+    flex-wrap: nowrap !important;
+    gap: 0.45rem !important;
+    font-size: 0.85rem;
+  }
+
+  nav[aria-label="Browse by body type"] > span.text-muted,
+  nav[aria-label="Browse by body type"] .hero-type-link {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  nav[aria-label="Browse by body type"] #filterToggle {
+    height: 35px;
+    min-height: 35px;
+    padding: 0 0.78rem !important;
+    font-size: 0.85rem !important;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  body:has(#compareForm) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .comparebar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    margin-top: 0 !important;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    padding: 0.6rem 0.75rem 0.6rem 0.95rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    z-index: 1020;
+  }
+
+  [data-bs-theme="dark"] .comparebar {
+    background: var(--surface);
+    border-color: rgba(238, 242, 234, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  }
+
+  .comparebar #cmpCount {
+    font-size: 0.82rem;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .comparebar #cmpBtn {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 0.85rem !important;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 359.98px) {
+  nav[aria-label="Browse by body type"] {
+    gap: 0.3rem !important;
+    font-size: 0.78rem;
+  }
+
+  nav[aria-label="Browse by body type"] > span.text-muted,
+  nav[aria-label="Browse by body type"] .hero-type-link {
+    font-size: 0.78rem;
+  }
+
+  nav[aria-label="Browse by body type"] #filterToggle {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 0.58rem !important;
+    font-size: 0.8rem !important;
+  }
+}
+
 @media (max-width: 575.98px) {
   .panel {
     padding: 1.1rem;
