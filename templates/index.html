@@ -2,63 +2,65 @@
 {% from 'macros.html' import vehicle_card %}
 {% block title %}Vehicles{% endblock %}
 {% block content %}
-<section class="hero mb-4">
-  <p class="brand-wordmark hero-brand mb-2">Vahana &middot; Compare. Calculate. Drive.</p>
-  <h1 class="mb-2">Find your next vehicle</h1>
-  <p class="hero-sub mb-4">Search our showroom catalogue, compare models side by side, and book a test drive or reserve online.</p>
-  <form class="row g-2 align-items-center mb-3" method="get" action="{{ url_for('index') }}">
-    <div class="col-sm-9 col-md-7 col-lg-6">
+<section class="hero row align-items-center g-4 g-lg-5 mb-4 mb-md-5">
+  <div class="col-12 col-lg-7">
+    <h1 class="hero-title mb-3">
+      <span class="d-block">Compare.</span>
+      <span class="d-block">Calculate.</span>
+      <span class="d-block"><span class="hero-drive">Drive.</span></span>
+    </h1>
+    <p class="hero-sub fs-5 mb-4">Search our showroom catalogue, compare models side by side, and book a test drive or reserve online.</p>
+    <form class="hero-search mb-3" method="get" action="{{ url_for('index') }}">
       <label class="visually-hidden" for="q">Search brand or model</label>
-      <input id="q" class="form-control form-control-lg" name="q" value="{{ a.get('q','') }}" placeholder="Search by brand or model (e.g. Swift, Nexon, City)">
-    </div>
-    <div class="col-auto">
-      <button class="btn btn-amber btn-lg px-4">Search vehicles</button>
-    </div>
-  </form>
-  <div class="d-flex flex-wrap align-items-center gap-2">
-    <span class="small hero-label me-1">Quick browse:</span>
-    <a class="hero-chip {{ 'active' if a.get('type')=='Hatchback' }}" href="{{ url_for('index', type='Hatchback') }}">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 10.5V8.5Q2 7.2 3.8 7L5.5 5H10.5L12.5 7Q14 7.4 14 9V10.5M2 10.5H3.5M6.5 10.5H9.5M12.5 10.5H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="10.8" r="1.4" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="10.8" r="1.4" stroke="currentColor" stroke-width="1.3"/></svg>
-      <span>Hatchback</span>
-    </a>
-    <a class="hero-chip {{ 'active' if a.get('type')=='Sedan' }}" href="{{ url_for('index', type='Sedan') }}">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 10.5V8.5Q1.5 7.4 3 7L5.2 5H10L12.2 7L14 7.5Q14.8 7.8 14.8 9.2V10.5M1.5 10.5H3M6 10.5H10M13 10.5H14.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="10.8" r="1.4" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="10.8" r="1.4" stroke="currentColor" stroke-width="1.3"/></svg>
-      <span>Sedan</span>
-    </a>
-    <a class="hero-chip {{ 'active' if a.get('type')=='SUV' }}" href="{{ url_for('index', type='SUV') }}">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.8 10.5V7.2Q1.8 6.4 2.8 6.2L4.2 4H11L12.5 6.4L14 7Q14.5 7.4 14.5 9V10.5M1.8 10.5H3M6.2 10.5H9.8M13 10.5H14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.6" cy="10.8" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="11.4" cy="10.8" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
-      <span>SUV</span>
-    </a>
-    <a class="hero-chip {{ 'active' if a.get('fuel')=='Electric' }}" href="{{ url_for('index', fuel='Electric') }}">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.2 1.8L4.2 8.8H7.8L6.8 14.2L11.8 7.2H8.2L9.2 1.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-      <span>EV</span>
-    </a>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <input id="q" class="form-control form-control-lg rounded-pill px-4 flex-grow-1" name="q" value="{{ a.get('q','') }}" placeholder="Search by brand or model (e.g. Swift, Nexon, City)">
+        <button class="btn btn-amber btn-lg px-4 flex-shrink-0">Search</button>
+      </div>
+    </form>
+    <nav class="d-flex flex-wrap align-items-center gap-3 small" aria-label="Browse by body type">
+      <span class="text-muted">Browse:</span>
+      <a class="hero-type-link {{ 'active' if a.get('type')=='Hatchback' }}" href="{{ url_for('index', type='Hatchback') }}">Hatchback</a>
+      <a class="hero-type-link {{ 'active' if a.get('type')=='Sedan' }}" href="{{ url_for('index', type='Sedan') }}">Sedan</a>
+      <a class="hero-type-link {{ 'active' if a.get('type')=='SUV' }}" href="{{ url_for('index', type='SUV') }}">SUV</a>
+      <a class="hero-type-link {{ 'active' if a.get('fuel')=='Electric' }}" href="{{ url_for('index', fuel='Electric') }}">EV</a>
+    </nav>
   </div>
+  {% if featured %}
+  <div class="col-12 col-lg-5">
+    <figure class="hero-feature mb-0">
+      <a href="{{ url_for('vehicle', vid=featured.id) }}" class="d-block hero-feature-media" aria-label="{{ featured.brand }} {{ featured.model }}">
+        {% set fsrc = featured.image if featured.image.startswith(('http://', 'https://', '/')) else '/' + featured.image %}
+        <img src="{{ fsrc }}" alt="{{ featured.brand }} {{ featured.model }}" class="hero-feature-img">
+      </a>
+      <figcaption class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+        <span class="plate hero-feature-plate">{{ featured.brand }} {{ featured.model }} &middot; From {{ featured.price|inr }}</span>
+        <a href="{{ url_for('vehicle', vid=featured.id) }}" class="small fw-semibold">View details</a>
+      </figcaption>
+    </figure>
+  </div>
+  {% endif %}
 </section>
 
-<section class="row g-3 mb-4" aria-label="Quick actions">
-  <div class="col-md-4">
-    <a class="feature-card" href="#catalogue">
-      <span class="feature-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="6" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="3" width="6" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
-      </span>
-      <span><strong class="d-block">Compare side by side</strong><span class="small text-muted">Tick Compare on 2 or {{ MAX_COMPARE }} models below.</span></span>
+<section class="step-strip row row-cols-1 row-cols-md-3 g-0 mb-4" aria-label="Quick actions">
+  <div class="col step-item">
+    <a class="step-link" href="#catalogue">
+      <span class="step-num-mono">01</span>
+      <strong class="d-block mt-1">Compare models side by side</strong>
+      <span class="small text-muted">Tick Compare on 2 or {{ MAX_COMPARE }} models below.</span>
     </a>
   </div>
-  <div class="col-md-4">
-    <a class="feature-card" href="{{ url_for('emi') }}">
-      <span class="feature-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="2" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="6" x2="12" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="6.5" cy="10" r="1" fill="currentColor"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="11.5" cy="10" r="1" fill="currentColor"/><circle cx="6.5" cy="13" r="1" fill="currentColor"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="11.5" cy="13" r="1" fill="currentColor"/></svg>
-      </span>
-      <span><strong class="d-block">Instant EMI</strong><span class="small text-muted">Estimate monthly payments and total interest.</span></span>
+  <div class="col step-item">
+    <a class="step-link" href="{{ url_for('emi') }}">
+      <span class="step-num-mono">02</span>
+      <strong class="d-block mt-1">Estimate your EMI</strong>
+      <span class="small text-muted">Calculate monthly payments and total interest.</span>
     </a>
   </div>
-  <div class="col-md-4">
-    <a class="feature-card" href="{{ url_for('testdrive_select') }}">
-      <span class="feature-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="2.5" y1="7.5" x2="15.5" y2="7.5" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="2" x2="6" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-      </span>
-      <span><strong class="d-block">Book a test drive</strong><span class="small text-muted">Pick a vehicle, date and showroom slot.</span></span>
+  <div class="col step-item">
+    <a class="step-link" href="{{ url_for('testdrive_select') }}">
+      <span class="step-num-mono">03</span>
+      <strong class="d-block mt-1">Book a test drive</strong>
+      <span class="small text-muted">Pick a vehicle, date and showroom slot.</span>
     </a>
   </div>
 </section>

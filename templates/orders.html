@@ -2,17 +2,20 @@
 {% from 'macros.html' import status_badge %}
 {% block title %}My orders{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">My orders</h1>
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">My orders</h1>
+  <p class="text-muted mb-0">Track vehicle bookings, pay pending deposits, and view booking receipts.</p>
+</header>
 {% if rows %}
-<div class="panel p-0 overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle">
-<thead><tr><th class="ps-3">Order</th><th>Vehicle</th><th>Placed</th><th>Booking amount</th><th>Payment</th><th>Status</th><th class="pe-3"></th></tr></thead>
+<div class="table-responsive"><table class="table table-hover table-compact align-middle">
+<thead><tr><th>Order</th><th>Vehicle</th><th>Placed</th><th>Booking amount</th><th>Payment</th><th>Status</th><th></th></tr></thead>
 <tbody>{% for o in rows %}<tr>
-  <td class="ps-3 fw-semibold">{{ o.id|oid }}</td><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}</td><td class="text-muted small">{{ o.created }}</td><td class="price">{{ o.booking_amount|inr }}</td>
+  <td><span class="plate">{{ o.id|oid }}</span></td><td class="fw-medium">{{ o.brand }} {{ o.model }}, {{ o.variant }}</td><td class="font-mono text-muted small">{{ o.created }}</td><td class="price">{{ o.booking_amount|inr }}</td>
   <td>{{ status_badge(o.payment_status) }}</td><td>{{ status_badge(o.status) }}</td>
-  <td class="text-end pe-3 text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{{ url_for('order', oid=o.id) }}">View order</a>
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-ink" href="{{ url_for('order', oid=o.id) }}">View order</a>
   {% if o.payment_status == 'Unpaid' and o.status != 'Cancelled' %}<a class="btn btn-sm btn-amber ms-1" href="{{ url_for('pay', oid=o.id) }}">Pay booking amount</a>
   <form class="d-inline ms-1" method="post" action="{{ url_for('cancel_order', oid=o.id) }}"><button class="btn btn-sm btn-outline-danger">Cancel payment</button></form>{% endif %}</td>
-</tr>{% endfor %}</tbody></table></div></div>
+</tr>{% endfor %}</tbody></table></div>
 {% else %}
 <div class="empty">
   <p class="mb-3">No orders yet. Pick a vehicle from our catalogue to place a booking.</p>

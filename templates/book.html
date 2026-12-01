@@ -2,14 +2,16 @@
 {% from 'macros.html' import booking_steps %}
 {% block title %}Book {{ v.brand }} {{ v.model }}{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
+<div class="row justify-content-center"><div class="col-lg-8">
 {{ booking_steps(1) }}
-<h1 class="h3 mb-1">Book {{ v.brand }} {{ v.model }}</h1>
-<p class="text-muted">Choose your variant, colour and showroom. You pay a booking amount of 2% of the price online to reserve the vehicle.</p>
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">Book {{ v.brand }} {{ v.model }}</h1>
+  <p class="text-muted mb-0">Choose your variant, colour and showroom. Pay a 2% booking deposit online to reserve.</p>
+</header>
 {% set sel_name = f.get('variant') if f.get('variant') in bookings else variants[0][0] %}
 {% set sel_price = dict(variants)[sel_name] %}
 {% set sel_booking = bookings[sel_name] %}
-<form method="post" class="panel">
+<form method="post" class="section-form">
   <div class="row g-3">
     <div class="col-md-6">
       <label class="form-label" for="variant">Variant</label>
@@ -51,16 +53,18 @@
       {% if errors.get('city') %}<div class="invalid-feedback">{{ errors['city'] }}</div>{% endif %}
     </div>
   </div>
-  <div class="mt-4 p-3 rounded border" style="background: var(--surface)">
-    <h2 class="h6 mb-2">Payment summary</h2>
-    <dl class="row gy-1 mb-0 small">
-      <dt class="col-7 text-muted fw-medium">Vehicle price (ex-showroom)</dt><dd class="col-5 text-end price" id="sumPrice">{{ sel_price|inr }}</dd>
-      <dt class="col-7 text-muted fw-medium">Booking amount due now (2%)</dt><dd class="col-5 text-end price" id="sumBooking">{{ sel_booking|inr }}</dd>
-      <dt class="col-7 fw-semibold pt-1 border-top">Balance payable at delivery</dt><dd class="col-5 text-end price pt-1 border-top" id="sumBalance">{{ (sel_price - sel_booking)|inr }}</dd>
+  <div class="mt-4 pt-4 border-top">
+    <h2 class="h6 text-muted text-uppercase small mb-2">Payment summary</h2>
+    <dl class="row gy-2 mb-0">
+      <dt class="col-7 text-muted fw-medium">Vehicle price (ex-showroom)</dt><dd class="col-5 text-end price mb-0" id="sumPrice">{{ sel_price|inr }}</dd>
+      <dt class="col-7 text-muted fw-medium">Booking amount due now (2%)</dt><dd class="col-5 text-end price mb-0" id="sumBooking">{{ sel_booking|inr }}</dd>
+      <dt class="col-7 fw-semibold pt-2 border-top">Balance payable at delivery</dt><dd class="col-5 text-end price fw-semibold pt-2 border-top mb-0" id="sumBalance">{{ (sel_price - sel_booking)|inr }}</dd>
     </dl>
   </div>
-  <button class="btn btn-amber mt-4">Place order &amp; proceed to pay</button>
-  <a class="btn btn-link mt-4" href="{{ url_for('vehicle', vid=v.id) }}">Back to vehicle</a>
+  <div class="d-flex flex-wrap align-items-center gap-3 mt-4 pt-3 border-top">
+    <button class="btn btn-amber px-4">Place order &amp; proceed to pay</button>
+    <a class="fw-semibold" href="{{ url_for('vehicle', vid=v.id) }}">Back to vehicle</a>
+  </div>
 </form>
 </div></div>
 {% endblock %}

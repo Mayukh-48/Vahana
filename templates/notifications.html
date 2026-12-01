@@ -1,9 +1,20 @@
 {% extends 'base.html' %}
 {% block title %}Notifications{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">Notifications</h1>
-{% if rows %}<div class="panel p-0 overflow-hidden"><ul class="list-group list-group-flush">{% for n in rows %}
-<li class="list-group-item d-flex justify-content-between align-items-start gap-3 py-3"><span>{{ n.message }}</span><span class="text-muted small text-nowrap">{{ n.created }}</span></li>{% endfor %}</ul></div>
+<div class="row justify-content-center"><div class="col-lg-9">
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">Notifications</h1>
+  <p class="text-muted mb-0">Order confirmations, test drive status changes, and payment alerts.</p>
+</header>
+{% if rows %}
+<ul class="list-group list-group-flush">
+  {% for n in rows %}
+  <li class="list-group-item d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2 px-0 py-3">
+    <span>{{ n.message }}</span>
+    <span class="font-mono text-muted small text-nowrap">{{ n.created }}</span>
+  </li>
+  {% endfor %}
+</ul>
 {% else %}
 <div class="empty">
   <p class="mb-3">No notifications yet. Booking, payment and order updates show up here.</p>
@@ -14,4 +25,5 @@
   {% endif %}
 </div>
 {% endif %}
+</div></div>
 {% endblock %}

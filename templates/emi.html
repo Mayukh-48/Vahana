@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}EMI calculator{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <h1 class="h3 mb-1">EMI calculator</h1>
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">EMI calculator</h1>
   <p class="text-muted mb-0">Estimate your monthly payment, total interest, and total payable amount.</p>
-</div>
-<div class="row g-4 align-items-start">
+</header>
+<div class="row g-4 g-lg-5 align-items-start">
   <div class="col-lg-5">
-    <form method="get" class="panel">
+    <form method="get" class="section-form">
       <input type="hidden" name="calc" value="1">
       <div class="mb-3">
         <label class="form-label" for="vehicle">Vehicle</label>
@@ -30,13 +30,13 @@
         <div class="form-text">Optional upfront payment; must be less than the price.</div>
       </div>
       <div class="row g-3 mb-3">
-        <div class="col">
+        <div class="col-12 col-sm-6">
           <label class="form-label" for="rate">Interest rate (% a year)</label>
           <input class="form-control {{ 'is-invalid' if errors.get('rate') }}" id="rate" name="rate" value="{{ a.get('rate','9') }}">
           {% if errors.get('rate') %}<div class="invalid-feedback">{{ errors['rate'] }}</div>{% endif %}
           <div class="form-text">Above 0% up to 30%.</div>
         </div>
-        <div class="col">
+        <div class="col-12 col-sm-6">
           <label class="form-label" for="tenure">Tenure (months)</label>
           <input class="form-control {{ 'is-invalid' if errors.get('tenure') }}" id="tenure" name="tenure" value="{{ a.get('tenure','60') }}">
           {% if errors.get('tenure') %}<div class="invalid-feedback">{{ errors['tenure'] }}</div>{% endif %}
@@ -48,17 +48,19 @@
   </div>
   <div class="col-lg-7">
     {% if result %}
-    <div class="panel result">
+    <div class="emi-result">
       <p class="mb-1 text-muted small text-uppercase fw-semibold">Estimated monthly EMI</p>
-      <p class="display-5 price mb-4">{{ result.emi|inr }}</p>
-      <dl class="row gy-2 mb-0 pt-3 border-top">
-        <dt class="col-6 text-muted fw-medium">Loan amount</dt><dd class="col-6 price mb-0">{{ result.loan|inr }}</dd>
-        <dt class="col-6 text-muted fw-medium">Tenure</dt><dd class="col-6 mb-0">{{ result.months }} months</dd>
-        <dt class="col-6 text-muted fw-medium">Total interest payable</dt><dd class="col-6 price mb-0">{{ result.interest|inr }}</dd>
-        <dt class="col-6 text-muted fw-medium">Total amount payable</dt><dd class="col-6 price mb-0">{{ result.total|inr }}</dd>
-      </dl>
+      <p class="emi-hero-num price mb-4">{{ result.emi|inr }} <span class="fs-6 text-muted fw-normal font-sans">/ month</span></p>
+      <ul class="list-unstyled emi-breakdown mb-0">
+        <li><span class="text-muted">Loan amount</span><span class="price">{{ result.loan|inr }}</span></li>
+        <li><span class="text-muted">Tenure</span><span class="font-mono">{{ result.months }} months</span></li>
+        <li><span class="text-muted">Total interest payable</span><span class="price">{{ result.interest|inr }}</span></li>
+        <li><span class="text-muted">Total amount payable</span><span class="price">{{ result.total|inr }}</span></li>
+      </ul>
     </div>
-    {% else %}<div class="empty">Pick a vehicle or enter a price, then add a down payment, interest rate and tenure.</div>{% endif %}
+    {% else %}
+    <div class="empty">Pick a vehicle or enter a price, then add a down payment, interest rate and tenure.</div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

@@ -1,7 +1,11 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Add' if new else 'Edit' }} vehicle{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">{{ 'Add vehicle' if new else 'Edit vehicle' }}</h1>
+<div class="row justify-content-center"><div class="col-lg-10">
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">{{ 'Add vehicle' if new else 'Edit vehicle' }}</h1>
+  <p class="text-muted mb-0">Configure showroom pricing, specifications, variants, and catalogue visibility.</p>
+</header>
 {% set hints = {
   'brand': 'Required, e.g. Tata.',
   'model': 'Required, e.g. Nexon.',
@@ -15,7 +19,7 @@
   'engine': 'e.g. 1197 cc or 40.5 kWh.',
   'power': 'e.g. 113 bhp.'
 } %}
-<form method="post" class="panel">
+<form method="post" class="section-form">
   <div class="row g-3">
     {% for name, label in (('brand','Brand'),('model','Model'),('type','Body type'),('fuel','Fuel'),('transmission','Transmission'),('price','Price (₹)'),('stock','Stock (units)'),('seats','Seats'),('mileage','Mileage / range'),('engine','Engine / battery'),('power','Power')) %}
     <div class="col-md-4">
@@ -53,7 +57,10 @@
       <div class="form-check"><input class="form-check-input" type="checkbox" id="active" name="active" {{ 'checked' if v.get('active') }}><label class="form-check-label" for="active">Show in the catalogue</label></div>
     </div>
   </div>
-  <button class="btn btn-amber mt-3">{{ 'Add vehicle' if new else 'Save vehicle changes' }}</button>
-  <a class="btn btn-link mt-3" href="{{ url_for('admin_vehicles') }}">Back to inventory</a>
+  <div class="d-flex flex-wrap align-items-center gap-3 mt-4 pt-3 border-top">
+    <button class="btn btn-amber px-4">{{ 'Add vehicle' if new else 'Save vehicle changes' }}</button>
+    <a class="fw-semibold" href="{{ url_for('admin_vehicles') }}">Back to inventory</a>
+  </div>
 </form>
+</div></div>
 {% endblock %}

@@ -2,28 +2,37 @@
 {% from 'macros.html' import logo_mark %}
 {% block title %}Invoice {{ o.id|oid }}{% endblock %}
 {% block content %}
-<div class="panel invoice mx-auto" style="max-width:720px">
-  <div class="d-flex justify-content-between align-items-start gap-3">
+<div class="invoice-sheet mx-auto">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 border-bottom">
     <div>
-      <h1 class="h4 mb-0">Booking receipt</h1>
-      <div class="d-inline-flex align-items-center gap-2 mt-1">
+      <div class="d-inline-flex align-items-center gap-2 mb-1">
         {{ logo_mark(24) }}
-        <span class="brand-wordmark fs-6">Vahana</span>
+        <span class="brand-wordmark fs-5">Vahana</span>
       </div>
-      <div class="text-muted small">Online Vehicle Sales System</div>
+      <h1 class="h3 mb-1">Booking receipt</h1>
+      <p class="small invoice-muted mb-0">Online Vehicle Sales System &middot; Official booking acknowledgement</p>
     </div>
-    <div class="text-end small text-muted">Receipt for <strong class="text-body">{{ o.id|oid }}</strong><br>Paid on {{ p.created }}<br>Transaction {{ p.txn_id }}</div>
+    <div class="text-sm-end small invoice-muted">
+      <div class="mb-1">Order <span class="plate ms-1">{{ o.id|oid }}</span></div>
+      <div class="mb-1">Transaction <span class="plate ms-1">{{ p.txn_id }}</span></div>
+      <div>Paid on <span class="font-mono">{{ p.created }}</span></div>
+    </div>
   </div>
-  <hr class="my-3">
-  <p class="mb-3"><strong>{{ o.cust_name }}</strong><br><span class="text-muted">{{ o.cust_mobile }}, {{ o.cust_city }}</span></p>
-  <table class="table mb-3">
-    <tr><th class="text-muted fw-medium">Vehicle</th><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}, {{ o.colour }}</td></tr>
-    <tr><th class="text-muted fw-medium">Showroom</th><td>{{ o.showroom }}</td></tr>
-    <tr><th class="text-muted fw-medium">Vehicle price (ex-showroom)</th><td class="price">{{ o.amount|inr }}</td></tr>
-    <tr><th class="text-muted fw-medium">Booking amount paid via {{ p.method }}</th><td class="price">{{ p.amount|inr }}</td></tr>
-    <tr class="table-light"><th>Balance payable at delivery</th><td class="price"><strong>{{ (o.amount - p.amount)|inr }}</strong></td></tr>
+  <div class="py-3 border-bottom">
+    <div class="small text-uppercase invoice-muted fw-semibold mb-1">Customer</div>
+    <div class="fw-semibold">{{ o.cust_name }}</div>
+    <div class="small invoice-muted"><span class="font-mono">{{ o.cust_mobile }}</span> &middot; {{ o.cust_city }}</div>
+  </div>
+  <table class="table invoice-table my-3">
+    <tbody>
+      <tr><th>Vehicle</th><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}, {{ o.colour }}</td></tr>
+      <tr><th>Showroom</th><td>{{ o.showroom }}</td></tr>
+      <tr><th>Vehicle price (ex-showroom)</th><td class="price">{{ o.amount|inr }}</td></tr>
+      <tr><th>Booking amount paid via {{ p.method }}</th><td class="price">{{ p.amount|inr }}</td></tr>
+      <tr class="invoice-total"><th>Balance payable at delivery</th><td class="price"><strong>{{ (o.amount - p.amount)|inr }}</strong></td></tr>
+    </tbody>
   </table>
-  <p class="small text-muted mb-3">Delivery, RTO registration and insurance are handled by the dealership outside this system.</p>
+  <p class="small invoice-muted mb-4">Delivery, RTO registration and insurance are handled by the dealership outside this system.</p>
   <button class="btn btn-ink d-print-none" onclick="window.print()">Print or save as PDF</button>
 </div>
 {% endblock %}

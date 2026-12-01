@@ -1,17 +1,33 @@
 {% extends 'base.html' %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">Dealer dashboard</h1>
-<div class="row g-3 mb-4">
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">Dealer dashboard</h1>
+  <p class="text-muted mb-0">Live showroom stock, bookings, revenue received, and pending test drives.</p>
+</header>
+<section class="kpi-strip row row-cols-2 row-cols-lg-5 g-0 mb-5" aria-label="Showroom summary">
   {% for label, val in (('Active vehicles', s.vehicles), ('Units in stock', s.units), ('Orders', s.orders), ('Booking amounts received', s.revenue|inr), ('Test drives awaiting confirmation', s.drives)) %}
-  <div class="col-6 col-lg"><div class="panel h-100"><div class="text-muted small mb-1">{{ label }}</div><div class="h4 mb-0 price">{{ val }}</div></div></div>{% endfor %}
-</div>
-<div class="panel">
-  <h2 class="h6 mb-3">Low stock (2 units or fewer)</h2>
+  <div class="col kpi-item">
+    <div class="kpi-cell">
+      <div class="text-muted small mb-1">{{ label }}</div>
+      <div class="h3 mb-0 price">{{ val }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+<section>
+  <h2 class="h6 text-muted text-uppercase small mb-3">Low stock (2 units or fewer)</h2>
   {% if s.low %}
-  <ul class="list-unstyled mb-0">
-    {% for v in s.low %}<li class="d-flex justify-content-between py-2 {{ 'border-top' if not loop.first }}"><span>{{ v.brand }} {{ v.model }}</span><span class="badge text-bg-warning">{{ v.stock }} left</span></li>{% endfor %}
+  <ul class="list-unstyled mb-0 border-top">
+    {% for v in s.low %}
+    <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+      <span class="fw-medium">{{ v.brand }} {{ v.model }}</span>
+      <span class="badge text-bg-warning">{{ v.stock }} left</span>
+    </li>
+    {% endfor %}
   </ul>
-  {% else %}<p class="text-muted mb-0">All vehicles are well stocked.</p>{% endif %}
-</div>
+  {% else %}
+  <p class="text-muted mb-0">All vehicles are well stocked.</p>
+  {% endif %}
+</section>
 {% endblock %}

@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
 {% block title %}Error {{ code }}{% endblock %}
 {% block content %}
-<div class="empty">
-  <h1 class="h4">{{ code }}</h1>
-  <p class="mb-3">{{ msg }}</p>
-  <a class="btn btn-amber px-3" href="{{ url_for('index') }}">Back to vehicles</a>
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+<div class="empty my-3">
+  <h1 class="display-4 mb-2">{{ code }}</h1>
+  <p class="text-muted mb-4">{{ msg }}</p>
+  <a class="btn btn-amber px-4" href="{{ url_for('index') }}">Back to vehicles</a>
 </div>
+</div></div>
 {% endblock %}

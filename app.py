@@ -325,9 +325,10 @@ def index():
         args.append(hi)
     order = {"price_asc": "price ASC", "price_desc": "price DESC"}.get(request.args.get("sort"), "brand, model")
     vehicles = q(sql + " ORDER BY " + order, args)
+    featured = q("SELECT * FROM vehicles WHERE active=1 AND stock>0 AND image!='' ORDER BY id LIMIT 1", one=True)
     opts = {c: [r[0] for r in q(f"SELECT DISTINCT {c} FROM vehicles WHERE active=1 ORDER BY 1")]
             for c in ("type", "fuel", "transmission")}
-    return render_template("index.html", vehicles=vehicles, opts=opts, a=request.args, errors=errors)
+    return render_template("index.html", vehicles=vehicles, featured=featured, opts=opts, a=request.args, errors=errors)
 
 
 @app.route("/vehicle/<int:vid>")

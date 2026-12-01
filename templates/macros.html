@@ -2,7 +2,7 @@
 <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
   <path d="M3.5 21.5 L3.5 17.5 Q3.5 15.5 6.5 15 L10 10.5 M21 11 L23 14.5 L27 15.5 Q29 16 29 18.5 L29 21.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M3.5 21.5 H6.5 M12.5 21.5 H19.5 M25.5 21.5 H29" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-  <path d="M10 10.5 L15.5 16.5 L21 11" stroke="var(--amber, #F2A900)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 10.5 L15.5 16.5 L21 11" stroke="var(--logo-v, #D9481E)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="9.5" cy="21.5" r="2.8" stroke="currentColor" stroke-width="2"/>
   <circle cx="22.5" cy="21.5" r="2.8" stroke="currentColor" stroke-width="2"/>
   <line x1="2" y1="26.5" x2="30" y2="26.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -49,24 +49,17 @@
 
 {% macro vehicle_card(v) %}
 <div class="col"><article class="vcard d-flex flex-column h-100">
-  <a href="{{ url_for('vehicle', vid=v.id) }}" class="vtile" aria-label="{{ v.brand }} {{ v.model }}">{{ vehicle_image(v) }}</a>
-  <div class="p-3 d-flex flex-column flex-grow-1">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-      <div>
-        <div class="text-muted small">{{ v.type }}</div>
-        <h2 class="h6 fw-bold mb-0"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
-      </div>
-      {{ stock_badge(v) }}
-    </div>
-    <div class="spec-row my-2">
-      <span class="spec-chip">{{ v.fuel }}</span>
-      <span class="spec-chip">{{ v.transmission }}</span>
-      {% if v.mileage %}<span class="spec-chip">{{ v.mileage }}</span>{% endif %}
-    </div>
-    <p class="price price-box fs-5 mb-3 mt-1">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
-    <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
-      <a href="{{ url_for('vehicle', vid=v.id) }}" class="small fw-semibold text-decoration-none">View details</a>
-      <label class="small user-select-none mb-0" style="cursor:pointer"><input type="checkbox" class="form-check-input me-1 cmp" form="compareForm" name="ids" value="{{ v.id }}">Compare</label>
+  <div class="vcard-media">
+    <a href="{{ url_for('vehicle', vid=v.id) }}" class="d-block w-100 h-100" aria-label="{{ v.brand }} {{ v.model }}">{{ vehicle_image(v) }}</a>
+    <div class="vcard-stock">{{ stock_badge(v) }}</div>
+  </div>
+  <div class="pt-3 d-flex flex-column flex-grow-1">
+    <h2 class="vcard-title mb-1"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
+    <p class="price vcard-price mb-1">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
+    <p class="vcard-specs mb-3">{{ v.type }} &middot; {{ v.fuel }} &middot; {{ v.transmission }}{% if v.mileage %} &middot; {{ v.mileage }}{% endif %}</p>
+    <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+      <a href="{{ url_for('vehicle', vid=v.id) }}" class="small fw-semibold">View details</a>
+      <label class="cmp-pill mb-0"><input type="checkbox" class="form-check-input cmp" form="compareForm" name="ids" value="{{ v.id }}"><span>Compare</span></label>
     </div>
   </div>
 </article></div>

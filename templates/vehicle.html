@@ -3,38 +3,47 @@
 {% block title %}{{ v.brand }} {{ v.model }}{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb small mb-0"><li class="breadcrumb-item"><a href="{{ url_for('index') }}">Vehicles</a></li><li class="breadcrumb-item active">{{ v.brand }} {{ v.model }}</li></ol></nav>
-<div class="row g-4 align-items-start">
-  <div class="col-lg-6"><div class="vtile big">{{ vehicle_image(v) }}</div></div>
+<div class="row g-4 g-lg-5 align-items-start">
   <div class="col-lg-6">
-    <h1 class="h3 mb-1">{{ v.brand }} {{ v.model }}</h1>
-    <p class="price fs-4 mb-2">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom, base variant</span></p>
-    <p class="mb-3">{{ stock_badge(v) }}</p>
-    <p class="text-muted mb-4">{{ v.description }}</p>
-    <div class="d-flex flex-wrap gap-2 mb-4">
+    <div class="vtile big p-0 overflow-hidden">{{ vehicle_image(v) }}</div>
+  </div>
+  <div class="col-lg-6">
+    <header class="page-head pb-3 mb-3">
+      <h1 class="mb-1">{{ v.brand }} {{ v.model }}</h1>
+      <p class="text-muted mb-0">{{ v.description or (v.type ~ ' · ' ~ v.fuel ~ ' · ' ~ v.transmission) }}</p>
+    </header>
+    <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+      <p class="price display-6 mb-0">{{ v.price|inr }} <span class="fs-6 text-muted fw-normal font-sans">ex-showroom, base variant</span></p>
+      {{ stock_badge(v) }}
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-top border-bottom mb-4">
       {% if v.stock > 0 %}
-      <a class="btn btn-amber px-3" href="{{ url_for('book', vid=v.id) }}">Book this vehicle</a>
-      <a class="btn btn-ink px-3" href="{{ url_for('testdrive', vid=v.id) }}">Book a test drive</a>
-      {% else %}<button class="btn btn-secondary" disabled>Out of stock</button>{% endif %}
-      <a class="btn btn-outline-dark px-3" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a>
+      <a class="btn btn-amber px-4" href="{{ url_for('book', vid=v.id) }}">Book this vehicle</a>
+      <a class="btn btn-ink px-4" href="{{ url_for('testdrive', vid=v.id) }}">Book a test drive</a>
+      {% else %}
+      <button class="btn btn-secondary px-4" disabled>Out of stock</button>
+      {% endif %}
+      <a class="fw-semibold" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a>
     </div>
-    <div class="panel p-0 overflow-hidden">
-      <table class="table specs">
-        {% for label, val in (('Body type', v.type), ('Fuel', v.fuel), ('Transmission', v.transmission), ('Mileage / range', v.mileage), ('Engine / battery', v.engine), ('Power', v.power), ('Seats', v.seats), ('Variants', v.variants), ('Colours', v.colours)) %}
-        <tr><th scope="row" class="ps-3">{{ label }}</th><td class="pe-3">{{ val or '-' }}</td></tr>{% endfor %}
-      </table>
-    </div>
+    <h2 class="h6 text-muted text-uppercase small mb-2">Specifications</h2>
+    <dl class="row g-0 specs-dl mb-0">
+      {% for label, val in (('Body type', v.type), ('Fuel', v.fuel), ('Transmission', v.transmission), ('Mileage / range', v.mileage), ('Engine / battery', v.engine), ('Power', v.power), ('Seats', v.seats), ('Variants', v.variants), ('Colours', v.colours)) %}
+      <dt class="col-5 text-muted py-2">{{ label }}</dt>
+      <dd class="col-7 py-2 mb-0 text-end text-sm-start">{{ val or '-' }}</dd>
+      {% endfor %}
+    </dl>
   </div>
 </div>
 <div class="d-md-none" style="height: 4.5rem" aria-hidden="true"></div>
 <div class="mobile-action-bar d-md-none">
-  <div class="d-flex gap-2">
+  <div class="d-flex align-items-center gap-2">
     {% if v.stock > 0 %}
     <a class="btn btn-amber flex-fill" href="{{ url_for('book', vid=v.id) }}">Book</a>
     <a class="btn btn-ink flex-fill" href="{{ url_for('testdrive', vid=v.id) }}">Test drive</a>
-    <a class="btn btn-outline-dark" href="{{ url_for('emi', vehicle=v.id) }}">EMI</a>
+    <a class="small fw-semibold px-2 text-nowrap" href="{{ url_for('emi', vehicle=v.id) }}">EMI</a>
     {% else %}
     <button class="btn btn-secondary flex-fill" disabled>Out of stock</button>
-    <a class="btn btn-outline-dark flex-fill" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a>
+    <a class="small fw-semibold px-2 text-nowrap" href="{{ url_for('emi', vehicle=v.id) }}">Calculate EMI</a>
     {% endif %}
   </div>
 </div>

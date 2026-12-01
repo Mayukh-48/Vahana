@@ -2,18 +2,21 @@
 {% from 'macros.html' import status_badge %}
 {% block title %}Orders{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">All orders</h1>
-{% if rows %}<div class="panel p-0 overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle">
-<thead><tr><th class="ps-3">Order</th><th>Customer</th><th>Vehicle</th><th>Showroom</th><th>Payment</th><th class="pe-3">Update status</th></tr></thead>
+<header class="page-head pb-3 mb-4 border-bottom">
+  <h1 class="mb-1">All orders</h1>
+  <p class="text-muted mb-0">Review customer bookings, payment status, and update delivery stages.</p>
+</header>
+{% if rows %}<div class="table-responsive"><table class="table table-hover table-compact align-middle">
+<thead><tr><th>Order</th><th>Customer</th><th>Vehicle</th><th>Showroom</th><th>Payment</th><th>Update status</th></tr></thead>
 <tbody>{% for o in rows %}<tr>
- <td class="ps-3 fw-semibold">{{ o.id|oid }}</td><td>{{ o.uname }}</td><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}</td><td>{{ o.showroom }}</td><td>{{ status_badge(o.payment_status) }}</td>
- <td class="pe-3">{% if o.status == 'Cancelled' %}{{ status_badge(o.status) }}{% else %}<form method="post" class="d-flex gap-2"><input type="hidden" name="order_id" value="{{ o.id }}">
+ <td><span class="plate">{{ o.id|oid }}</span></td><td>{{ o.uname }}</td><td>{{ o.brand }} {{ o.model }}, {{ o.variant }}</td><td>{{ o.showroom }}</td><td>{{ status_badge(o.payment_status) }}</td>
+ <td>{% if o.status == 'Cancelled' %}{{ status_badge(o.status) }}{% else %}<form method="post" class="d-flex gap-2"><input type="hidden" name="order_id" value="{{ o.id }}">
    <select class="form-select form-select-sm" name="status" aria-label="Status for {{ o.id|oid }}">{% for s in statuses %}<option {{ 'selected' if s==o.status }}>{{ s }}</option>{% endfor %}</select>
-   <button class="btn btn-sm btn-ink">Update status</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+   <button class="btn btn-sm btn-ink text-nowrap">Update status</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% else %}
 <div class="empty">
   <p class="mb-3">No orders have been placed yet.</p>
-  <a class="btn btn-outline-dark btn-sm px-3" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+  <a class="btn btn-ink btn-sm px-3" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
 </div>
 {% endif %}
 {% endblock %}
