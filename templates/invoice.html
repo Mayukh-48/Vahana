@@ -3,21 +3,28 @@
 {% block title %}Invoice {{ o.id|oid }}{% endblock %}
 {% block content %}
 <div class="invoice-sheet mx-auto">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 border-bottom">
-    <div>
-      <div class="d-inline-flex align-items-center gap-2 mb-1">
-        {{ logo_mark(24) }}
-        <span class="brand-wordmark fs-5">Vahana</span>
+  <header class="invoice-header pb-3 border-bottom">
+    <div class="d-inline-flex align-items-center gap-2 mb-1">
+      {{ logo_mark(24) }}
+      <span class="brand-wordmark fs-5">Vahana</span>
+    </div>
+    <h1 class="h3 mb-1">Booking receipt</h1>
+    <p class="small invoice-muted mb-3">Online Vehicle Sales System &middot; Official booking acknowledgement</p>
+    <dl class="invoice-meta mb-0 small">
+      <div class="invoice-meta-row">
+        <dt class="invoice-muted fw-normal">Order</dt>
+        <dd class="mb-0"><span class="plate">{{ o.id|oid }}</span></dd>
       </div>
-      <h1 class="h3 mb-1">Booking receipt</h1>
-      <p class="small invoice-muted mb-0">Online Vehicle Sales System &middot; Official booking acknowledgement</p>
-    </div>
-    <div class="text-sm-end small invoice-muted">
-      <div class="mb-1">Order <span class="plate ms-1">{{ o.id|oid }}</span></div>
-      <div class="mb-1">Transaction <span class="plate ms-1">{{ p.txn_id }}</span></div>
-      <div>Paid on <span class="font-mono">{{ p.created }}</span></div>
-    </div>
-  </div>
+      <div class="invoice-meta-row">
+        <dt class="invoice-muted fw-normal">Transaction</dt>
+        <dd class="mb-0"><span class="plate">{{ p.txn_id }}</span></dd>
+      </div>
+      <div class="invoice-meta-row">
+        <dt class="invoice-muted fw-normal">Paid on</dt>
+        <dd class="mb-0 font-mono">{{ p.created }}</dd>
+      </div>
+    </dl>
+  </header>
   <div class="py-3 border-bottom">
     <div class="small text-uppercase invoice-muted fw-semibold mb-1">Customer</div>
     <div class="fw-semibold">{{ o.cust_name }}</div>

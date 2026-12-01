@@ -104,7 +104,7 @@ OVSS/
 ├── render.yaml         # Render deployment configuration
 ├── templates/          # Jinja2 pages (customer and admin)
 └── static/
-    ├── style.css       # bone/lime/ink design tokens, Bricolage Grotesque/Figtree/JetBrains Mono, .plate IDs, light & dark themes
+    ├── style.css       # bone/lime/ink design tokens, Big Shoulders Display/Figtree/JetBrains Mono, .plate IDs, light & dark themes
     ├── favicon.svg
     └── images/         # local vehicle photos used by the seed data
 ```

@@ -50,7 +50,7 @@
     {% if result %}
     <div class="emi-result">
       <p class="mb-1 text-muted small text-uppercase fw-semibold">Estimated monthly EMI</p>
-      <p class="emi-hero-num price mb-4">{{ result.emi|inr }} <span class="fs-6 text-muted fw-normal font-sans">/ month</span></p>
+      <p class="emi-hero-num mb-4">{{ result.emi|inr }} <span class="fs-6 text-muted fw-normal font-sans">/ month</span></p>
       <ul class="list-unstyled emi-breakdown mb-0">
         <li><span class="text-muted">Loan amount</span><span class="price">{{ result.loan|inr }}</span></li>
         <li><span class="text-muted">Tenure</span><span class="font-mono">{{ result.months }} months</span></li>

@@ -17,7 +17,7 @@
         {% for v in vs %}
         <th scope="col" class="text-center p-3">
           <div class="vtile sm p-0 overflow-hidden mb-2">{{ vehicle_image(v) }}</div>
-          <a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none d-block fs-6 fw-bold">{{ v.brand }} {{ v.model }}</a>
+          <a href="{{ url_for('vehicle', vid=v.id) }}" class="compare-vehicle-name text-reset text-decoration-none d-block">{{ v.brand }} {{ v.model }}</a>
         </th>
         {% endfor %}
       </tr>

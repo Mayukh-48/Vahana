@@ -55,7 +55,7 @@
   </div>
   <div class="pt-3 d-flex flex-column flex-grow-1">
     <h2 class="vcard-title mb-1"><a href="{{ url_for('vehicle', vid=v.id) }}" class="text-reset text-decoration-none">{{ v.brand }} {{ v.model }}</a></h2>
-    <p class="price vcard-price mb-1">{{ v.price|inr }} <span class="small text-muted fw-normal">ex-showroom</span></p>
+    <p class="vcard-price mb-1">{{ v.price|inr }} <span class="small text-muted fw-normal font-sans">ex-showroom</span></p>
     <p class="vcard-specs mb-3">{{ v.type }} &middot; {{ v.fuel }} &middot; {{ v.transmission }}{% if v.mileage %} &middot; {{ v.mileage }}{% endif %}</p>
     <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
       <a href="{{ url_for('vehicle', vid=v.id) }}" class="small fw-semibold">View details</a>

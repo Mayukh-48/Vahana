@@ -2,6 +2,21 @@
 {% from 'macros.html' import vehicle_card %}
 {% block title %}Vehicles{% endblock %}
 {% block content %}
+{% set filter_defs = [
+  ('type', 'Type', a.get('type','')),
+  ('fuel', 'Fuel', a.get('fuel','')),
+  ('transmission', 'Transmission', a.get('transmission','')),
+  ('min_price', 'Min price', (a.get('min_price','')|int|inr) if a.get('min_price','').isdigit() else a.get('min_price','')),
+  ('max_price', 'Max price', (a.get('max_price','')|int|inr) if a.get('max_price','').isdigit() else a.get('max_price','')),
+  ('sort', 'Sort', {'price_asc': 'Price, low to high', 'price_desc': 'Price, high to low'}.get(a.get('sort',''), a.get('sort','')))
+] %}
+{% set ns = namespace(active=[]) %}
+{% for key, label, val in filter_defs %}
+  {% if a.get(key) %}
+    {% set _ = ns.active.append((key, label, val)) %}
+  {% endif %}
+{% endfor %}
+{% set open_filters = errors|length > 0 %}
 <section class="hero row align-items-center g-4 g-lg-5 mb-4 mb-md-5">
   <div class="col-12 col-lg-7">
     <h1 class="hero-title mb-3">
@@ -23,7 +38,54 @@
       <a class="hero-type-link {{ 'active' if a.get('type')=='Sedan' }}" href="{{ url_for('index', type='Sedan') }}">Sedan</a>
       <a class="hero-type-link {{ 'active' if a.get('type')=='SUV' }}" href="{{ url_for('index', type='SUV') }}">SUV</a>
       <a class="hero-type-link {{ 'active' if a.get('fuel')=='Electric' }}" href="{{ url_for('index', fuel='Electric') }}">EV</a>
+      <button type="button" class="btn btn-sm btn-ink px-3" id="filterToggle" aria-expanded="{{ 'true' if open_filters else 'false' }}" aria-controls="filterPanel">Filters{% if ns.active %} ({{ ns.active|length }}){% endif %}</button>
     </nav>
+    {% if ns.active %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="Active filters">
+      {% for key, label, val in ns.active %}
+        {% set kept = namespace(p={}) %}
+        {% for k, v in a.items() %}
+          {% if k != key and v %}
+            {% set _ = kept.p.update({k: v}) %}
+          {% endif %}
+        {% endfor %}
+        <a class="filter-chip" href="{{ url_for('index', **kept.p) }}" aria-label="Remove {{ label }} filter {{ val }}">
+          <span>{{ label }}: {{ val }}</span>
+          <span class="filter-chip-x" aria-hidden="true">&times;</span>
+        </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div id="filterBackdrop" class="filter-backdrop" hidden></div>
+    <div id="filterPanel" class="filter-drawer {{ 'is-open' if open_filters }}">
+      <div class="filter-drawer-inner">
+        <form class="filters panel" method="get" action="{{ url_for('index') }}">
+          {% if a.get('q') %}<input type="hidden" name="q" value="{{ a.get('q') }}">{% endif %}
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="small text-muted text-uppercase fw-semibold">Filter catalogue</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary px-3" id="filterClose">Close</button>
+          </div>
+          <div class="row g-3 align-items-end">
+            {% for col, label in (('type','Type'),('fuel','Fuel'),('transmission','Transmission')) %}
+            <div class="col-6 col-sm-4"><label class="form-label" for="{{ col }}">{{ label }}</label>
+              <select id="{{ col }}" class="form-select" name="{{ col }}"><option value="">Any</option>
+                {% for o in opts[col] %}<option {{ 'selected' if a.get(col)==o }}>{{ o }}</option>{% endfor %}</select></div>
+            {% endfor %}
+            <div class="col-6 col-sm-4"><label class="form-label" for="min_price">Min price (₹)</label><input id="min_price" class="form-control {{ 'is-invalid' if errors.get('min_price') }}" name="min_price" value="{{ a.get('min_price','') }}" inputmode="numeric" placeholder="e.g. 600000">{% if errors.get('min_price') %}<div class="invalid-feedback">{{ errors['min_price'] }}</div>{% endif %}</div>
+            <div class="col-6 col-sm-4"><label class="form-label" for="max_price">Max price (₹)</label><input id="max_price" class="form-control {{ 'is-invalid' if errors.get('max_price') }}" name="max_price" value="{{ a.get('max_price','') }}" inputmode="numeric" placeholder="e.g. 2000000">{% if errors.get('max_price') %}<div class="invalid-feedback">{{ errors['max_price'] }}</div>{% endif %}</div>
+            <div class="col-6 col-sm-4"><label class="form-label" for="sort">Sort by</label>
+              <select id="sort" class="form-select" name="sort">
+                <option value="">Name</option>
+                <option value="price_asc" {{ 'selected' if a.get('sort')=='price_asc' }}>Price, low to high</option>
+                <option value="price_desc" {{ 'selected' if a.get('sort')=='price_desc' }}>Price, high to low</option></select></div>
+            <div class="col-12 d-flex flex-wrap align-items-center gap-2 pt-1">
+              <button class="btn btn-ink px-3">Apply filters</button>
+              <a class="btn btn-link text-decoration-none" href="{{ url_for('index') }}">Clear filters</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
   {% if featured %}
   <div class="col-12 col-lg-5">
@@ -65,25 +127,6 @@
   </div>
 </section>
 
-<form class="filters panel mb-4" method="get" action="{{ url_for('index') }}">
-  {% if a.get('q') %}<input type="hidden" name="q" value="{{ a.get('q') }}">{% endif %}
-  <div class="row g-3 align-items-end">
-    {% for col, label in (('type','Type'),('fuel','Fuel'),('transmission','Transmission')) %}
-    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="{{ col }}">{{ label }}</label>
-      <select id="{{ col }}" class="form-select" name="{{ col }}"><option value="">Any</option>
-        {% for o in opts[col] %}<option {{ 'selected' if a.get(col)==o }}>{{ o }}</option>{% endfor %}</select></div>
-    {% endfor %}
-    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="min_price">Min price (₹)</label><input id="min_price" class="form-control {{ 'is-invalid' if errors.get('min_price') }}" name="min_price" value="{{ a.get('min_price','') }}" inputmode="numeric" placeholder="e.g. 600000">{% if errors.get('min_price') %}<div class="invalid-feedback">{{ errors['min_price'] }}</div>{% endif %}</div>
-    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="max_price">Max price (₹)</label><input id="max_price" class="form-control {{ 'is-invalid' if errors.get('max_price') }}" name="max_price" value="{{ a.get('max_price','') }}" inputmode="numeric" placeholder="e.g. 2000000">{% if errors.get('max_price') %}<div class="invalid-feedback">{{ errors['max_price'] }}</div>{% endif %}</div>
-    <div class="col-6 col-md-4 col-lg-2"><label class="form-label" for="sort">Sort by</label>
-      <select id="sort" class="form-select" name="sort">
-        <option value="">Name</option>
-        <option value="price_asc" {{ 'selected' if a.get('sort')=='price_asc' }}>Price, low to high</option>
-        <option value="price_desc" {{ 'selected' if a.get('sort')=='price_desc' }}>Price, high to low</option></select></div>
-    <div class="col-auto d-flex align-items-center gap-2"><button class="btn btn-ink px-3">Apply filters</button> <a class="btn btn-link text-decoration-none" href="{{ url_for('index') }}">Clear filters</a></div>
-  </div>
-</form>
-
 {% if vehicles %}
 <div id="catalogue" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
   {% for v in vehicles %}{{ vehicle_card(v) }}{% endfor %}
@@ -105,5 +148,22 @@ const boxes=[...document.querySelectorAll('.cmp')], btn=document.getElementById(
 function sync(){if(!btn)return;const n=boxes.filter(b=>b.checked).length;btn.disabled=n<2;lbl.textContent=n+' selected (choose 2 to '+MAX+')';
  boxes.forEach(b=>{if(!b.checked)b.disabled=n>=MAX;});}
 boxes.forEach(b=>b.addEventListener('change',sync));sync();
+
+const fToggle=document.getElementById('filterToggle'), fPanel=document.getElementById('filterPanel'), fClose=document.getElementById('filterClose'), fBack=document.getElementById('filterBackdrop');
+function setFilters(open, returnFocus){
+  if(!fPanel||!fToggle)return;
+  fPanel.classList.toggle('is-open', open);
+  fToggle.setAttribute('aria-expanded', String(open));
+  if(fBack) fBack.hidden = !open;
+  if(open && window.innerWidth < 768 && fClose) fClose.focus();
+  if(!open && returnFocus) fToggle.focus();
+}
+if(fToggle && fPanel){
+  if(fBack) fBack.hidden = !fPanel.classList.contains('is-open');
+  fToggle.addEventListener('click', ()=> setFilters(!fPanel.classList.contains('is-open'), false));
+  if(fClose) fClose.addEventListener('click', ()=> setFilters(false, true));
+  if(fBack) fBack.addEventListener('click', ()=> setFilters(false, true));
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && fPanel.classList.contains('is-open')) setFilters(false, true); });
+}
 </script>
 {% endblock %}
