@@ -51,8 +51,8 @@ The three features that set the system apart from a plain catalogue:
 **Requirements:** Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/Mayukh-48/OVSS.git
-cd OVSS
+git clone https://github.com/Mayukh-48/Vahana.git
+cd Vahana
 
 python -m venv venv
 venv\Scripts\activate          # Windows
@@ -98,7 +98,7 @@ A successful payment confirms the order, generates the invoice and reduces stock
 ## Project structure
 
 ```
-OVSS/
+Vahana/
 ├── app.py              # routes, validation, business logic, database setup and seed data
 ├── requirements.txt    # Flask, Gunicorn
 ├── render.yaml         # Render deployment configuration
